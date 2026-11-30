@@ -7,17 +7,17 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Be Vietnam Pro', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    body { font-family: 'Be+Vietnam+Pro', sans-serif; background-color: #f8fafc; color: #0f172a; }
     .tab-active { border-bottom: 2.5px solid #0d9488; color: #0d9488; font-weight: 600; }
     .card-shadow { box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(15,23,42,0.04); }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .wizard-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .wizard-backdrop.hidden { display: none; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Onboarding Wizard (Shown when trip is not yet set up) -->
-  <div id="onboardingScreen" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 flex items-center justify-center p-4">
+  <!-- Onboarding Wizard -->
+  <div id="onboardingScreen" class="wizard-backdrop">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2.5">
@@ -30,7 +30,7 @@
         <span id="stepIndicator" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-teal-700">Bước 1 / 2</span>
       </div>
 
-      <!-- Step 1: Tour Name -->
+      <!-- Step 1 -->
       <div id="step1Box" class="space-y-4">
         <div>
           <label for="wizardTripName" class="block text-sm font-semibold text-slate-800 mb-1.5">Bước 1: Đặt tên cho Tour</label>
@@ -43,13 +43,13 @@
             Nhập tệp .JSON có sẵn
             <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
           </label>
-          <button onclick="goToStep2()" class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition">
+          <button id="nextStepBtn" type="button" class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition">
             Tiếp tục →
           </button>
         </div>
       </div>
 
-      <!-- Step 2: Members -->
+      <!-- Step 2 -->
       <div id="step2Box" class="hidden space-y-4">
         <div>
           <div class="flex items-center justify-between mb-1.5">
@@ -59,9 +59,8 @@
           <p class="text-xs text-slate-500 mb-2.5">Tour: <span id="wizardTripPreview" class="font-semibold text-slate-800"></span></p>
           <div class="flex gap-2">
             <input id="wizardMemberInput" type="text" placeholder="Nhập tên từng thành viên..."
-              onkeydown="if(event.key==='Enter'){event.preventDefault();addWizardMember();}"
               class="flex-1 text-sm border border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:border-teal-600" />
-            <button type="button" onclick="addWizardMember()" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium px-4 py-2 rounded-xl transition">
+            <button id="addWizardMemberBtn" type="button" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium px-4 py-2 rounded-xl transition">
               Thêm
             </button>
           </div>
@@ -72,7 +71,7 @@
           <p class="text-xs text-slate-400 text-center py-3">Chưa có thành viên nào.</p>
         </div>
 
-        <button onclick="finishOnboarding()" class="w-full bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold py-2.5 rounded-xl shadow-sm transition">
+        <button id="finishOnboardingBtn" type="button" class="w-full bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold py-2.5 rounded-xl shadow-sm transition">
           Bắt đầu ghi chi tiêu
         </button>
       </div>
@@ -83,17 +82,14 @@
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
-          ₫
-        </div>
+        <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">₫</div>
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-lg font-bold text-slate-900 leading-tight">Chia Tiền Nhóm</h1>
             <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">Quỹ tập trung</span>
           </div>
           <input id="tripNameInput" type="text" value="" placeholder="Chưa đặt tên Tour"
-            class="text-xs text-slate-600 font-medium bg-transparent border-b border-transparent hover:border-slate-300 focus:border-teal-600 focus:outline-none py-0.5 w-52 transition"
-            title="Bấm để đổi tên Tour" />
+            class="text-xs text-slate-600 font-medium bg-transparent border-b border-transparent hover:border-slate-300 focus:border-teal-600 focus:outline-none py-0.5 w-52 transition" />
         </div>
       </div>
 
@@ -106,13 +102,12 @@
           <option value="KRW">KRW (₩)</option>
           <option value="EUR">EUR (€)</option>
         </select>
-        <button onclick="openExpenseModal()" class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium px-3.5 py-2 rounded-lg shadow-sm transition flex items-center gap-1.5">
-          <span>+ Thêm khoản chi</span>
+        <button onclick="openExpenseModal()" class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium px-3.5 py-2 rounded-lg shadow-sm transition">
+          + Thêm khoản chi
         </button>
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
     <nav class="max-w-4xl mx-auto px-4 flex gap-6 text-sm text-slate-500 overflow-x-auto">
       <button onclick="switchTab('expenses')" id="tab-expenses" class="py-2.5 whitespace-nowrap tab-active">Khoản chi (<span id="expenseCountBadge">0</span>)</button>
       <button onclick="switchTab('settle')" id="tab-settle" class="py-2.5 whitespace-nowrap hover:text-slate-800">Chốt sổ quỹ</button>
@@ -123,8 +118,6 @@
 
   <!-- Main Content -->
   <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6">
-
-    <!-- Summary Cards -->
     <section class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
       <div class="bg-white p-4 rounded-xl border border-slate-200/80 card-shadow">
         <p class="text-xs text-slate-500 mb-1">Tổng chi tiêu chuyến đi</p>
@@ -145,7 +138,6 @@
       </div>
     </section>
 
-    <!-- TAB 1: EXPENSES -->
     <section id="view-expenses" class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-base font-bold text-slate-800">Danh sách khoản chi tiêu</h2>
@@ -153,11 +145,9 @@
           <option value="all">Tất cả người trả</option>
         </select>
       </div>
-
       <div id="expenseListContainer" class="space-y-2.5"></div>
     </section>
 
-    <!-- TAB 2: SETTLE (CENTRAL FUND MODEL) -->
     <section id="view-settle" class="hidden space-y-5">
       <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -187,9 +177,7 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="bg-white p-4 rounded-xl border border-rose-200/80 card-shadow space-y-3">
           <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-            <h3 class="text-sm font-bold text-rose-700 flex items-center gap-1.5">
-              <span>↓ Cần đóng thêm cho thủ quỹ</span>
-            </h3>
+            <h3 class="text-sm font-bold text-rose-700">↓ Cần đóng thêm cho thủ quỹ</h3>
             <span id="collectProgressText" class="text-xs font-medium text-slate-500">Đã thu 0%</span>
           </div>
           <div id="needToPayList" class="space-y-2.5"></div>
@@ -197,9 +185,7 @@
 
         <div class="bg-white p-4 rounded-xl border border-emerald-200/80 card-shadow space-y-3">
           <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-            <h3 class="text-sm font-bold text-emerald-700 flex items-center gap-1.5">
-              <span>↑ Được thủ quỹ hoàn lại tiền</span>
-            </h3>
+            <h3 class="text-sm font-bold text-emerald-700">↑ Được thủ quỹ hoàn lại tiền</h3>
             <span id="refundProgressText" class="text-xs font-medium text-slate-500">Đã hoàn 0%</span>
           </div>
           <div id="receiveBackList" class="space-y-2.5"></div>
@@ -229,7 +215,6 @@
       </div>
     </section>
 
-    <!-- TAB 3: MEMBERS -->
     <section id="view-members" class="hidden space-y-4">
       <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow">
         <h2 class="text-base font-bold text-slate-800 mb-3">Thêm thành viên tham gia</h2>
@@ -241,13 +226,14 @@
           </button>
         </form>
       </div>
-
       <div id="memberListContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
     </section>
 
-    <!-- TAB 4: DATA BACKUP -->
     <section id="view-data" class="hidden space-y-4">
       <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow space-y-4">
         <div>
           <h2 class="text-base font-bold text-slate-800">Lưu trữ & Chia sẻ dữ liệu</h2>
-          <p class="text-xs text-slate-
+          <p class="text-xs text-slate-500 mt-1">Dữ liệu tự động lưu trên trình duyệt của bạn.</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <button onclick="exportData()" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium px-4 py-2 rounded-lg transition
