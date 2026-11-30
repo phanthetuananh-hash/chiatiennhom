@@ -16,6 +16,69 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
+  <!-- Onboarding Wizard (Shown when trip is not yet set up) -->
+  <div id="onboardingScreen" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold text-lg">₫</div>
+          <div>
+            <h1 class="text-base font-bold text-slate-900">Chia Tiền Nhóm</h1>
+            <p class="text-xs text-slate-500">Khởi tạo tour mới</p>
+          </div>
+        </div>
+        <span id="stepIndicator" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-teal-700">Bước 1 / 2</span>
+      </div>
+
+      <!-- Step 1: Tour Name -->
+      <div id="step1Box" class="space-y-4">
+        <div>
+          <label for="wizardTripName" class="block text-sm font-semibold text-slate-800 mb-1.5">Bước 1: Đặt tên cho Tour</label>
+          <input id="wizardTripName" type="text" placeholder="Ví dụ: Tour Đà Lạt 3N2Đ, Đi Hà Giang..."
+            class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-teal-600" />
+          <p id="step1Error" class="text-xs text-rose-600 mt-1.5 hidden">Vui lòng nhập tên Tour trước khi sang bước 2.</p>
+        </div>
+        <div class="flex items-center justify-between pt-2">
+          <label class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-3 py-2 rounded-lg cursor-pointer transition">
+            Nhập tệp .JSON có sẵn
+            <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
+          </label>
+          <button onclick="goToStep2()" class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition">
+            Tiếp tục →
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Members -->
+      <div id="step2Box" class="hidden space-y-4">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="wizardMemberInput" class="block text-sm font-semibold text-slate-800">Bước 2: Nhập thành viên tham gia</label>
+            <button type="button" onclick="backToStep1()" class="text-xs text-slate-500 hover:text-teal-700">← Đổi tên Tour</button>
+          </div>
+          <p class="text-xs text-slate-500 mb-2.5">Tour: <span id="wizardTripPreview" class="font-semibold text-slate-800"></span></p>
+          <div class="flex gap-2">
+            <input id="wizardMemberInput" type="text" placeholder="Nhập tên từng thành viên..."
+              onkeydown="if(event.key==='Enter'){event.preventDefault();addWizardMember();}"
+              class="flex-1 text-sm border border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:border-teal-600" />
+            <button type="button" onclick="addWizardMember()" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium px-4 py-2 rounded-xl transition">
+              Thêm
+            </button>
+          </div>
+          <p id="step2Error" class="text-xs text-rose-600 mt-1.5 hidden">Vui lòng thêm ít nhất 1 thành viên tham gia.</p>
+        </div>
+
+        <div id="wizardMemberList" class="space-y-1.5 max-h-48 overflow-y-auto border border-slate-200 rounded-xl p-2.5 bg-slate-50">
+          <p class="text-xs text-slate-400 text-center py-3">Chưa có thành viên nào.</p>
+        </div>
+
+        <button onclick="finishOnboarding()" class="w-full bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold py-2.5 rounded-xl shadow-sm transition">
+          Bắt đầu ghi chi tiêu
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Header -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -28,9 +91,9 @@
             <h1 class="text-lg font-bold text-slate-900 leading-tight">Chia Tiền Nhóm</h1>
             <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">Quỹ tập trung</span>
           </div>
-          <input id="tripNameInput" type="text" value="Chuyến du lịch Đà Lạt"
-            class="text-xs text-slate-500 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-teal-600 focus:outline-none py-0.5 w-52 transition"
-            title="Bấm để đổi tên chuyến đi" />
+          <input id="tripNameInput" type="text" value="" placeholder="Chưa đặt tên Tour"
+            class="text-xs text-slate-600 font-medium bg-transparent border-b border-transparent hover:border-slate-300 focus:border-teal-600 focus:outline-none py-0.5 w-52 transition"
+            title="Bấm để đổi tên Tour" />
         </div>
       </div>
 
@@ -96,7 +159,6 @@
 
     <!-- TAB 2: SETTLE (CENTRAL FUND MODEL) -->
     <section id="view-settle" class="hidden space-y-5">
-      <!-- Treasurer Selector -->
       <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-bold text-slate-800">Chốt sổ qua Người tổng hợp / Thủ quỹ</h2>
@@ -110,7 +172,6 @@
         </div>
       </div>
 
-      <!-- Reconciliation Bar -->
       <div class="bg-slate-900 text-white p-4 rounded-xl flex flex-wrap items-center justify-between gap-4">
         <div>
           <p class="text-xs text-slate-400">Tổng cần thu thêm vào quỹ</p>
@@ -123,9 +184,7 @@
         </div>
       </div>
 
-      <!-- Two Columns: Need to Pay vs Receive Back -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <!-- Need to Contribute More -->
         <div class="bg-white p-4 rounded-xl border border-rose-200/80 card-shadow space-y-3">
           <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
             <h3 class="text-sm font-bold text-rose-700 flex items-center gap-1.5">
@@ -136,7 +195,6 @@
           <div id="needToPayList" class="space-y-2.5"></div>
         </div>
 
-        <!-- Receive Refund -->
         <div class="bg-white p-4 rounded-xl border border-emerald-200/80 card-shadow space-y-3">
           <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
             <h3 class="text-sm font-bold text-emerald-700 flex items-center gap-1.5">
@@ -148,7 +206,6 @@
         </div>
       </div>
 
-      <!-- Member Breakdown Table -->
       <div class="bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
         <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
           <h3 class="text-sm font-bold text-slate-800">Chi tiết đã ứng & tiêu dùng từng người</h3>
@@ -175,9 +232,9 @@
     <!-- TAB 3: MEMBERS -->
     <section id="view-members" class="hidden space-y-4">
       <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow">
-        <h2 class="text-base font-bold text-slate-800 mb-3">Thêm thành viên mới</h2>
+        <h2 class="text-base font-bold text-slate-800 mb-3">Thêm thành viên tham gia</h2>
         <form onsubmit="addMember(event)" class="flex gap-2">
-          <input id="newMemberName" type="text" placeholder="Nhập tên thành viên (VD: Minh, Lan, Tuấn...)" required
+          <input id="newMemberName" type="text" placeholder="Nhập tên thành viên..." required
             class="flex-1 text-sm border border-slate-300 rounded-lg px-3.5 py-2 focus:outline-none focus:border-teal-600" />
           <button type="submit" class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
             Thêm
@@ -193,673 +250,4 @@
       <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow space-y-4">
         <div>
           <h2 class="text-base font-bold text-slate-800">Lưu trữ & Chia sẻ dữ liệu</h2>
-          <p class="text-xs text-slate-500 mt-1">Dữ liệu tự động lưu trên trình duyệt của bạn. Bạn có thể xuất tệp JSON để gửi cho thành viên khác nhập vào máy của họ.</p>
-        </div>
-        <div class="flex flex-wrap gap-3">
-          <button onclick="exportData()" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
-            Xuất tệp sao lưu (.JSON)
-          </button>
-          <label class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-medium px-4 py-2 rounded-lg cursor-pointer transition">
-            Nhập từ tệp (.JSON)
-            <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
-          </label>
-          <button onclick="loadSampleData()" class="bg-teal-50 hover:bg-teal-100 text-teal-700 text-sm font-medium px-4 py-2 rounded-lg border border-teal-200 transition">
-            Nạp dữ liệu mẫu
-          </button>
-          <button onclick="resetAllData()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-medium px-4 py-2 rounded-lg border border-rose-200 transition">
-            Xóa toàn bộ dữ liệu
-          </button>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Expense Modal -->
-  <div id="expenseModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 shadow-xl space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 id="modalTitle" class="text-base font-bold text-slate-900">Thêm khoản chi mới</h3>
-        <button onclick="closeExpenseModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
-      </div>
-
-      <form id="expenseForm" onsubmit="saveExpense(event)" class="space-y-4">
-        <input type="hidden" id="editingExpenseId" />
-
-        <!-- Quick Category Tags -->
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1.5">Gợi ý nhanh</label>
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" onclick="setQuickTitle('Ăn uống')" class="text-xs bg-slate-100 hover:bg-teal-50 hover:text-teal-700 px-2.5 py-1 rounded-md">Ăn uống</button>
-            <button type="button" onclick="setQuickTitle('Khách sạn / Homestay')" class="text-xs bg-slate-100 hover:bg-teal-50 hover:text-teal-700 px-2.5 py-1 rounded-md">Khách sạn</button>
-            <button type="button" onclick="setQuickTitle('Xe di chuyển / Xăng')" class="text-xs bg-slate-100 hover:bg-teal-50 hover:text-teal-700 px-2.5 py-1 rounded-md">Di chuyển</button>
-            <button type="button" onclick="setQuickTitle('Vé tham quan')" class="text-xs bg-slate-100 hover:bg-teal-50 hover:text-teal-700 px-2.5 py-1 rounded-md">Vé tham quan</button>
-            <button type="button" onclick="setQuickTitle('Cà phê / Đồ uống')" class="text-xs bg-slate-100 hover:bg-teal-50 hover:text-teal-700 px-2.5 py-1 rounded-md">Cà phê</button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-slate-700 mb-1">Nội dung chi *</label>
-            <input id="expTitle" type="text" required placeholder="VD: Ăn tối lẩu gà lá é"
-              class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-teal-600" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-700 mb-1">Số tiền *</label>
-            <input id="expAmount" type="number" min="1" step="any" required placeholder="VD: 650000" oninput="recalculateSplitPreview()"
-              class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-teal-600" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-medium text-slate-700 mb-1">Người đứng ra trả tiền *</label>
-            <select id="expPayer" required class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:border-teal-600"></select>
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-700 mb-1">Cách chia</label>
-            <select id="expSplitMode" onchange="toggleSplitMode()" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:border-teal-600">
-              <option value="equal">Chia đều cho người tham gia</option>
-              <option value="exact">Nhập số tiền riêng từng người</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Participants Selection -->
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="text-xs font-medium text-slate-700">Chia cho những ai?</label>
-            <button type="button" onclick="selectAllParticipants()" class="text-xs text-teal-600 hover:underline font-medium">Chọn tất cả</button>
-          </div>
-          <div id="participantsContainer" class="space-y-2 max-h-48 overflow-y-auto border border-slate-200 rounded-xl p-3 bg-slate-50/60"></div>
-          <p id="splitValidationMsg" class="text-xs text-rose-600 mt-1 hidden"></p>
-        </div>
-
-        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
-          <button type="button" onclick="closeExpenseModal()" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Hủy</button>
-          <button type="submit" class="px-5 py-2 text-sm font-medium bg-teal-600 hover:bg-teal-700 text-white rounded-lg shadow-sm">Lưu khoản chi</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
-
-  <script>
-    const STORAGE_KEY = 'chia_tien_nhom_v1';
-    const AVATAR_COLORS = ['bg-teal-600', 'bg-indigo-600', 'bg-amber-600', 'bg-rose-600', 'bg-emerald-600', 'bg-sky-600', 'bg-purple-600'];
-
-    let state = {
-      tripName: 'Chuyến du lịch Đà Lạt',
-      currency: 'VND',
-      treasurerId: '',
-      members: [
-        { id: 'm1', name: 'Minh' },
-        { id: 'm2', name: 'Lan' },
-        { id: 'm3', name: 'Tuấn' },
-        { id: 'm4', name: 'Hà' }
-      ],
-      expenses: [
-        {
-          id: 'e1',
-          title: 'Tiền xe & xăng di chuyển',
-          amount: 1200000,
-          payerId: 'm1',
-          splitMode: 'equal',
-          splits: { m1: 300000, m2: 300000, m3: 300000, m4: 300000 },
-          date: new Date().toLocaleDateString('vi-VN')
-        },
-        {
-          id: 'e2',
-          title: 'Ăn tối lẩu gà lá é',
-          amount: 640000,
-          payerId: 'm2',
-          splitMode: 'equal',
-          splits: { m1: 160000, m2: 160000, m3: 160000, m4: 160000 },
-          date: new Date().toLocaleDateString('vi-VN')
-        }
-      ],
-      settledMembers: {} // { memberId: true }
-    };
-
-    function init() {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        try {
-          state = { ...state, ...JSON.parse(saved) };
-        } catch (e) {
-          console.error('Lỗi đọc dữ liệu:', e);
-        }
-      }
-      document.getElementById('tripNameInput').value = state.tripName;
-      document.getElementById('currencySelect').value = state.currency;
-
-      document.getElementById('tripNameInput').addEventListener('input', (e) => {
-        state.tripName = e.target.value || 'Chuyến đi nhóm';
-        saveState();
-      });
-
-      document.getElementById('currencySelect').addEventListener('change', (e) => {
-        state.currency = e.target.value;
-        saveState();
-        renderAll();
-      });
-
-      renderAll();
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function formatMoney(amount) {
-      const num = Math.round((amount + Number.EPSILON) * 100) / 100;
-      const symbols = { VND: '₫', USD: '$', THB: '฿', JPY: '¥', KRW: '₩', EUR: '€' };
-      const sym = symbols[state.currency] || state.currency;
-      if (state.currency === 'VND' || state.currency === 'JPY' || state.currency === 'KRW') {
-        return Math.round(num).toLocaleString('vi-VN') + ' ' + sym;
-      }
-      return sym + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      toast.textContent = msg;
-      toast.classList.remove('opacity-0');
-      setTimeout(() => toast.classList.add('opacity-0'), 2400);
-    }
-
-    function switchTab(tabName) {
-      ['expenses', 'settle', 'members', 'data'].forEach(t => {
-        document.getElementById('view-' + t).classList.add('hidden');
-        document.getElementById('tab-' + t).classList.remove('tab-active');
-      });
-      document.getElementById('view-' + tabName).classList.remove('hidden');
-      document.getElementById('tab-' + tabName).classList.add('tab-active');
-      renderAll();
-    }
-
-    function getMemberName(id) {
-      const m = state.members.find(x => x.id === id);
-      return m ? m.name : 'Thành viên đã xóa';
-    }
-
-    function getMemberColor(index) {
-      return AVATAR_COLORS[index % AVATAR_COLORS.length];
-    }
-
-    function renderAll() {
-      renderSummary();
-      renderExpenses();
-      renderMembers();
-      renderSettle();
-      updateDropdowns();
-    }
-
-    function renderSummary() {
-      const total = state.expenses.reduce((sum, e) => sum + Number(e.amount), 0);
-      const count = state.members.length;
-      const avg = count > 0 ? total / count : 0;
-
-      document.getElementById('totalTripAmount').textContent = formatMoney(total);
-      document.getElementById('avgPerPersonAmount').textContent = formatMoney(avg);
-      document.getElementById('totalItemsCount').textContent = `${state.expenses.length} khoản`;
-      document.getElementById('expenseCountBadge').textContent = state.expenses.length;
-      document.getElementById('memberCountBadge').textContent = count;
-    }
-
-    function updateDropdowns() {
-      const filterSelect = document.getElementById('filterPayerSelect');
-      const currentFilter = filterSelect.value;
-      filterSelect.innerHTML = '<option value="all">Tất cả người trả</option>' +
-        state.members.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
-      filterSelect.value = currentFilter || 'all';
-
-      const treasurerSelect = document.getElementById('treasurerSelect');
-      treasurerSelect.innerHTML = '<option value="">Thủ quỹ chuyến đi</option>' +
-        state.members.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
-      treasurerSelect.value = state.treasurerId || '';
-    }
-
-    function renderExpenses() {
-      const container = document.getElementById('expenseListContainer');
-      const filter = document.getElementById('filterPayerSelect').value;
-      const list = filter === 'all' ? state.expenses : state.expenses.filter(e => e.payerId === filter);
-
-      if (list.length === 0) {
-        container.innerHTML = `
-          <div class="bg-white border border-dashed border-slate-300 rounded-xl p-8 text-center">
-            <p class="text-sm text-slate-500">Chưa có khoản chi nào được ghi nhận.</p>
-            <button onclick="openExpenseModal()" class="mt-3 text-xs font-medium bg-teal-600 text-white px-3.5 py-2 rounded-lg">+ Ghi khoản chi đầu tiên</button>
-          </div>`;
-        return;
-      }
-
-      container.innerHTML = list.slice().reverse().map(exp => {
-        const participantIds = Object.keys(exp.splits).filter(id => exp.splits[id] > 0);
-        const participantNames = participantIds.length === state.members.length
-          ? 'Tất cả thành viên'
-          : participantIds.map(id => getMemberName(id)).join(', ');
-
-        return `
-          <div class="bg-white p-4 rounded-xl border border-slate-200/90 card-shadow flex items-center justify-between gap-3">
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-2">
-                <h4 class="text-sm font-bold text-slate-900 truncate">${exp.title}</h4>
-                <span class="text-[11px] text-slate-400">${exp.date || ''}</span>
-              </div>
-              <p class="text-xs text-slate-600 mt-1">
-                <span class="font-semibold text-teal-700">${getMemberName(exp.payerId)}</span> đã trả • Chia cho: <span class="text-slate-500">${participantNames}</span>
-              </p>
-            </div>
-            <div class="text-right shrink-0">
-              <p class="text-sm sm:text-base font-bold text-slate-900">${formatMoney(exp.amount)}</p>
-              <div class="flex items-center justify-end gap-2 mt-1">
-                <button onclick="openExpenseModal('${exp.id}')" class="text-xs text-slate-500 hover:text-teal-700">Sửa</button>
-                <button onclick="deleteExpense('${exp.id}')" class="text-xs text-slate-400 hover:text-rose-600">Xóa</button>
-              </div>
-            </div>
-          </div>`;
-      }).join('');
-    }
-
-    function calculateBalances() {
-      const stats = {};
-      state.members.forEach(m => {
-        stats[m.id] = { id: m.id, name: m.name, paid: 0, consumed: 0, net: 0 };
-      });
-
-      state.expenses.forEach(exp => {
-        if (stats[exp.payerId]) {
-          stats[exp.payerId].paid += Number(exp.amount);
-        }
-        Object.entries(exp.splits).forEach(([mId, share]) => {
-          if (stats[mId]) {
-            stats[mId].consumed += Number(share);
-          }
-        });
-      });
-
-      Object.values(stats).forEach(s => {
-        s.net = s.paid - s.consumed;
-      });
-
-      return Object.values(stats);
-    }
-
-    function updateTreasurer(id) {
-      state.treasurerId = id;
-      saveState();
-      renderSettle();
-    }
-
-    function toggleSettledMember(memberId) {
-      state.settledMembers[memberId] = !state.settledMembers[memberId];
-      saveState();
-      renderSettle();
-    }
-
-    function renderSettle() {
-      const balances = calculateBalances();
-      const treasurerName = state.treasurerId ? getMemberName(state.treasurerId) : 'Thủ quỹ chuyến đi';
-
-      const needToPay = balances.filter(b => b.net < -1).sort((a, b) => a.net - b.net);
-      const receiveBack = balances.filter(b => b.net > 1).sort((a, b) => b.net - a.net);
-
-      const totalCollect = needToPay.reduce((s, b) => s + Math.abs(b.net), 0);
-      const totalRefund = receiveBack.reduce((s, b) => s + b.net, 0);
-
-      document.getElementById('totalCollectAmount').textContent = formatMoney(totalCollect);
-      document.getElementById('totalRefundAmount').textContent = formatMoney(totalRefund);
-
-      const collectedDone = needToPay.filter(b => state.settledMembers[b.id]).reduce((s, b) => s + Math.abs(b.net), 0);
-      const refundedDone = receiveBack.filter(b => state.settledMembers[b.id]).reduce((s, b) => s + b.net, 0);
-
-      const collectPct = totalCollect > 0 ? Math.round((collectedDone / totalCollect) * 100) : 100;
-      const refundPct = totalRefund > 0 ? Math.round((refundedDone / totalRefund) * 100) : 100;
-
-      document.getElementById('collectProgressText').textContent = `Đã thu ${collectPct}%`;
-      document.getElementById('refundProgressText').textContent = `Đã hoàn ${refundPct}%`;
-
-      // Render Need To Pay
-      const payContainer = document.getElementById('needToPayList');
-      if (needToPay.length === 0) {
-        payContainer.innerHTML = `<p class="text-xs text-slate-400 py-3 text-center">Không có thành viên nào cần đóng thêm.</p>`;
-      } else {
-        payContainer.innerHTML = needToPay.map(item => {
-          const isDone = !!state.settledMembers[item.id];
-          const isTreasurer = item.id === state.treasurerId;
-          return `
-            <div class="p-3 rounded-xl border ${isDone ? 'bg-slate-50 border-slate-200 opacity-70' : 'bg-rose-50/40 border-rose-200/80'} flex items-center justify-between gap-2">
-              <div>
-                <p class="text-sm font-bold text-slate-800 ${isDone ? 'line-through' : ''}">${item.name}</p>
-                <p class="text-[11px] text-slate-500">${isTreasurer ? 'Tự bù trừ vào quỹ đang giữ' : `Nộp cho ${treasurerName}`}</p>
-              </div>
-              <div class="text-right">
-                <p class="text-sm font-bold text-rose-600">${formatMoney(Math.abs(item.net))}</p>
-                <button onclick="toggleSettledMember('${item.id}')" class="mt-1 text-[11px] font-medium px-2.5 py-0.5 rounded-md ${isDone ? 'bg-slate-200 text-slate-700' : 'bg-rose-600 text-white hover:bg-rose-700'}">
-                  ${isDone ? '✓ Đã thu' : 'Đánh dấu đã thu'}
-                </button>
-              </div>
-            </div>`;
-        }).join('');
-      }
-
-      // Render Receive Back
-      const receiveContainer = document.getElementById('receiveBackList');
-      if (receiveBack.length === 0) {
-        receiveContainer.innerHTML = `<p class="text-xs text-slate-400 py-3 text-center">Không có thành viên nào cần hoàn tiền.</p>`;
-      } else {
-        receiveContainer.innerHTML = receiveBack.map(item => {
-          const isDone = !!state.settledMembers[item.id];
-          const isTreasurer = item.id === state.treasurerId;
-          return `
-            <div class="p-3 rounded-xl border ${isDone ? 'bg-slate-50 border-slate-200 opacity-70' : 'bg-emerald-50/40 border-emerald-200/80'} flex items-center justify-between gap-2">
-              <div>
-                <p class="text-sm font-bold text-slate-800 ${isDone ? 'line-through' : ''}">${item.name}</p>
-                <p class="text-[11px] text-slate-500">${isTreasurer ? 'Giữ lại từ quỹ thu được' : `Nhận từ ${treasurerName}`}</p>
-              </div>
-              <div class="text-right">
-                <p class="text-sm font-bold text-emerald-600">+${formatMoney(item.net)}</p>
-                <button onclick="toggleSettledMember('${item.id}')" class="mt-1 text-[11px] font-medium px-2.5 py-0.5 rounded-md ${isDone ? 'bg-slate-200 text-slate-700' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">
-                  ${isDone ? '✓ Đã hoàn' : 'Đánh dấu đã hoàn'}
-                </button>
-              </div>
-            </div>`;
-        }).join('');
-      }
-
-      // Render Summary Table
-      const tbody = document.getElementById('memberSummaryTable');
-      tbody.innerHTML = balances.map(b => {
-        const netClass = b.net > 1 ? 'text-emerald-600 font-bold' : (b.net < -1 ? 'text-rose-600 font-bold' : 'text-slate-500');
-        const netPrefix = b.net > 1 ? '+' : '';
-        return `
-          <tr>
-            <td class="px-4 py-2.5 font-medium text-slate-800">${b.name}</td>
-            <td class="px-4 py-2.5 text-right text-slate-600">${formatMoney(b.paid)}</td>
-            <td class="px-4 py-2.5 text-right text-slate-600">${formatMoney(b.consumed)}</td>
-            <td class="px-4 py-2.5 text-right ${netClass}">${netPrefix}${formatMoney(b.net)}</td>
-          </tr>`;
-      }).join('');
-    }
-
-    function renderMembers() {
-      const container = document.getElementById('memberListContainer');
-      container.innerHTML = state.members.map((m, idx) => `
-        <div class="bg-white p-3.5 rounded-xl border border-slate-200 card-shadow flex items-center justify-between">
-          <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-full ${getMemberColor(idx)} text-white font-bold text-sm flex items-center justify-center">
-              ${m.name.charAt(0).toUpperCase()}
-            </div>
-            <span class="text-sm font-semibold text-slate-800">${m.name}</span>
-          </div>
-          <button onclick="removeMember('${m.id}')" class="text-xs text-slate-400 hover:text-rose-600 px-2 py-1">Xóa</button>
-        </div>
-      `).join('');
-    }
-
-    function addMember(e) {
-      e.preventDefault();
-      const input = document.getElementById('newMemberName');
-      const name = input.value.trim();
-      if (!name) return;
-      state.members.push({ id: 'm' + Date.now(), name });
-      input.value = '';
-      saveState();
-      renderAll();
-      showToast(`Đã thêm thành viên ${name}`);
-    }
-
-    function removeMember(id) {
-      if (state.members.length <= 2) {
-        showToast('Nhóm cần ít nhất 2 thành viên!');
-        return;
-      }
-      const used = state.expenses.some(e => e.payerId === id || (e.splits && e.splits[id] > 0));
-      if (used) {
-        showToast('Không thể xóa thành viên đã có trong khoản chi!');
-        return;
-      }
-      state.members = state.members.filter(m => m.id !== id);
-      saveState();
-      renderAll();
-      showToast('Đã xóa thành viên');
-    }
-
-    // Expense Modal Logic
-    function setQuickTitle(text) {
-      document.getElementById('expTitle').value = text;
-    }
-
-    function openExpenseModal(expenseId = null) {
-      const modal = document.getElementById('expenseModal');
-      const payerSelect = document.getElementById('expPayer');
-      payerSelect.innerHTML = state.members.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
-
-      document.getElementById('editingExpenseId').value = expenseId || '';
-      document.getElementById('splitValidationMsg').classList.add('hidden');
-
-      if (expenseId) {
-        const exp = state.expenses.find(e => e.id === expenseId);
-        document.getElementById('modalTitle').textContent = 'Chỉnh sửa khoản chi';
-        document.getElementById('expTitle').value = exp.title;
-        document.getElementById('expAmount').value = exp.amount;
-        document.getElementById('expPayer').value = exp.payerId;
-        document.getElementById('expSplitMode').value = exp.splitMode || 'equal';
-        renderParticipantsCheckboxes(exp.splits);
-      } else {
-        document.getElementById('modalTitle').textContent = 'Thêm khoản chi mới';
-        document.getElementById('expTitle').value = '';
-        document.getElementById('expAmount').value = '';
-        document.getElementById('expSplitMode').value = 'equal';
-        const defaultSplits = {};
-        state.members.forEach(m => defaultSplits[m.id] = 1);
-        renderParticipantsCheckboxes(defaultSplits);
-      }
-
-      toggleSplitMode();
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeExpenseModal() {
-      const modal = document.getElementById('expenseModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function renderParticipantsCheckboxes(existingSplits = {}) {
-      const container = document.getElementById('participantsContainer');
-      container.innerHTML = state.members.map(m => {
-        const isChecked = existingSplits[m.id] !== undefined && existingSplits[m.id] > 0;
-        const exactVal = existingSplits[m.id] || '';
-        return `
-          <div class="flex items-center justify-between gap-2">
-            <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
-              <input type="checkbox" class="participant-cb rounded text-teal-600" value="${m.id}" ${isChecked ? 'checked' : ''} onchange="recalculateSplitPreview()" />
-              <span>${m.name}</span>
-            </label>
-            <div class="flex items-center gap-2">
-              <span id="equal-preview-${m.id}" class="text-xs text-slate-500 font-medium">0 ₫</span>
-              <input type="number" id="exact-input-${m.id}" value="${exactVal}" placeholder="0" min="0" step="any"
-                class="exact-split-input hidden w-28 text-right text-xs border border-slate-300 rounded px-2 py-1" />
-            </div>
-          </div>`;
-      }).join('');
-    }
-
-    function selectAllParticipants() {
-      document.querySelectorAll('.participant-cb').forEach(cb => cb.checked = true);
-      recalculateSplitPreview();
-    }
-
-    function toggleSplitMode() {
-      const mode = document.getElementById('expSplitMode').value;
-      document.querySelectorAll('.exact-split-input').forEach(el => {
-        el.classList.toggle('hidden', mode !== 'exact');
-      });
-      state.members.forEach(m => {
-        const preview = document.getElementById('equal-preview-' + m.id);
-        if (preview) preview.classList.toggle('hidden', mode === 'exact');
-      });
-      recalculateSplitPreview();
-    }
-
-    function recalculateSplitPreview() {
-      const total = parseFloat(document.getElementById('expAmount').value) || 0;
-      const checked = Array.from(document.querySelectorAll('.participant-cb:checked')).map(cb => cb.value);
-      const perPerson = checked.length > 0 ? total / checked.length : 0;
-
-      state.members.forEach(m => {
-        const preview = document.getElementById('equal-preview-' + m.id);
-        if (preview) {
-          preview.textContent = checked.includes(m.id) ? formatMoney(perPerson) : '0 ₫';
-        }
-      });
-    }
-
-    function saveExpense(e) {
-      e.preventDefault();
-      const id = document.getElementById('editingExpenseId').value;
-      const title = document.getElementById('expTitle').value.trim();
-      const amount = parseFloat(document.getElementById('expAmount').value);
-      const payerId = document.getElementById('expPayer').value;
-      const splitMode = document.getElementById('expSplitMode').value;
-      const msgEl = document.getElementById('splitValidationMsg');
-
-      const splits = {};
-      if (splitMode === 'equal') {
-        const checked = Array.from(document.querySelectorAll('.participant-cb:checked')).map(cb => cb.value);
-        if (checked.length === 0) {
-          msgEl.textContent = 'Vui lòng chọn ít nhất 1 người tham gia khoản chi!';
-          msgEl.classList.remove('hidden');
-          return;
-        }
-        const share = amount / checked.length;
-        checked.forEach(mId => splits[mId] = share);
-      } else {
-        let sumExact = 0;
-        state.members.forEach(m => {
-          const val = parseFloat(document.getElementById('exact-input-' + m.id).value) || 0;
-          if (val > 0) {
-            splits[m.id] = val;
-            sumExact += val;
-          }
-        });
-        if (Math.abs(sumExact - amount) > 1) {
-          msgEl.textContent = `Tổng chia riêng (${formatMoney(sumExact)}) chưa khớp tổng hóa đơn (${formatMoney(amount)})!`;
-          msgEl.classList.remove('hidden');
-          return;
-        }
-      }
-
-      if (id) {
-        const idx = state.expenses.findIndex(x => x.id === id);
-        if (idx !== -1) {
-          state.expenses[idx] = { ...state.expenses[idx], title, amount, payerId, splitMode, splits };
-        }
-        showToast('Đã cập nhật khoản chi');
-      } else {
-        state.expenses.push({
-          id: 'e' + Date.now(),
-          title,
-          amount,
-          payerId,
-          splitMode,
-          splits,
-          date: new Date().toLocaleDateString('vi-VN')
-        });
-        showToast('Đã thêm khoản chi mới');
-      }
-
-      saveState();
-      closeExpenseModal();
-      renderAll();
-    }
-
-    function deleteExpense(id) {
-      state.expenses = state.expenses.filter(e => e.id !== id);
-      saveState();
-      renderAll();
-      showToast('Đã xóa khoản chi');
-    }
-
-    function copySummaryToClipboard() {
-      const total = state.expenses.reduce((s, e) => s + Number(e.amount), 0);
-      const balances = calculateBalances();
-      const treasurerName = state.treasurerId ? getMemberName(state.treasurerId) : 'Thủ quỹ chuyến đi';
-      const needToPay = balances.filter(b => b.net < -1).sort((a, b) => a.net - b.net);
-      const receiveBack = balances.filter(b => b.net > 1).sort((a, b) => b.net - a.net);
-
-      let text = `📊 CHIA TIỀN NHÓM: ${state.tripName.toUpperCase()}\n`;
-      text += `💰 Tổng chi: ${formatMoney(total)} | Thủ quỹ: ${treasurerName}\n\n`;
-
-      text += `🔴 CẦN ĐÓNG THÊM:\n`;
-      if (needToPay.length === 0) text += `- Không có\n`;
-      needToPay.forEach(b => {
-        text += `• ${b.name}: đóng thêm ${formatMoney(Math.abs(b.net))}\n`;
-      });
-
-      text += `\n🟢 NHẬN LẠI TIỀN:\n`;
-      if (receiveBack.length === 0) text += `- Không có\n`;
-      receiveBack.forEach(b => {
-        text += `• ${b.name}: nhận lại ${formatMoney(b.net)}\n`;
-      });
-
-      navigator.clipboard.writeText(text).then(() => {
-        showToast('Đã sao chép kết quả chốt sổ để dán vào Zalo!');
-      });
-    }
-
-    function exportData() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `chia-tien-nhom-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function importData(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        try {
-          const imported = JSON.parse(ev.target.result);
-          if (imported.members && imported.expenses) {
-            state = imported;
-            saveState();
-            document.getElementById('tripNameInput').value = state.tripName;
-            document.getElementById('currencySelect').value = state.currency;
-            renderAll();
-            showToast('Đã nhập dữ liệu thành công!');
-          }
-        } catch (err) {
-          showToast('Tệp JSON không hợp lệ!');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function loadSampleData() {
-      localStorage.removeItem(STORAGE_KEY);
-      location.reload();
-    }
-
-    function resetAllData() {
-      if (!confirm('Bạn có chắc muốn xóa toàn bộ khoản chi và đặt lại danh sách không?')) return;
-      state.expenses = [];
-      state.settledMembers = {};
-      saveState();
-      renderAll();
-      showToast('Đã xóa sạch dữ liệu khoản chi');
-    }
-
-    init();
-  </script>
-</body>
-</html>
+          <p class="text-xs text-slate-
