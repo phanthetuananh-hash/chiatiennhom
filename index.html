@@ -478,7 +478,7 @@ function memParentUI() {
 }
 const pName = (list, id) => (list.find(x => x.id === id) || {}).name || '';
 function parentSelect(m) {
-  return '<select class="text-xs border border-slate-300 rounded px-1 py-1 bg-white max-w-[9rem]" onchange="setParent('' + m.id + '',this.value)"><option value="">Chọn bố/mẹ...</option>' + state.members.filter(x => !x.child).map(x => '<option value="' + x.id + '"' + (x.id === m.parent ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select>';
+  return '<select class="text-xs border border-slate-300 rounded px-1 py-1 bg-white max-w-[9rem]" onchange="setParent(\'' + m.id + '\',this.value)"><option value="">Chọn bố/mẹ...</option>' + state.members.filter(x => !x.child).map(x => '<option value="' + x.id + '"' + (x.id === m.parent ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select>';
 }
 function setParent(id, pid) {
   if (RO) return;
@@ -692,7 +692,7 @@ function renderSettle() {
 function renderMembers() {
   const c = $('memberListContainer');
   c.innerHTML = state.members.length
-    ? state.members.map((m, i) => `<div class="bg-white p-3.5 rounded-xl border border-slate-200 card-shadow flex items-center justify-between"><div class="flex items-center gap-3"><div class="w-9 h-9 rounded-full ${COLORS[i % 7]} text-white font-bold text-sm flex items-center justify-center shrink-0">${esc(m.name.charAt(0).toUpperCase())}</div><div class="min-w-0"><span class="text-sm font-semibold text-slate-800">${esc(m.name)}</span> ${m.child ? '<span class="text-[11px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">Trẻ em</span>' : ''}${m.child && !m.parent ? '<p class="text-xs text-rose-600">Chưa chọn bố/mẹ</p>' : ''}${m.deposit ? '<p class="text-xs text-teal-700">Đã đóng quỹ ' + money(m.deposit) + '</p>' : ''}</div></div><div class="flex flex-wrap justify-end gap-1 shrink-0 max-w-[50%]"><button onclick="addDeposit('${m.id}')" class="text-xs text-teal-700">Đóng quỹ</button>${m.child ? parentSelect(m) + '<button onclick="toggleChild('' + m.id + '')" class="text-xs text-slate-500">→ Người lớn</button>' : ''}<button onclick="removeMember('${m.id}')" class="text-xs text-slate-400">Xóa</button></div></div>`).join('')
+    ? state.members.map((m, i) => `<div class="bg-white p-3.5 rounded-xl border border-slate-200 card-shadow flex items-center justify-between"><div class="flex items-center gap-3"><div class="w-9 h-9 rounded-full ${COLORS[i % 7]} text-white font-bold text-sm flex items-center justify-center shrink-0">${esc(m.name.charAt(0).toUpperCase())}</div><div class="min-w-0"><span class="text-sm font-semibold text-slate-800">${esc(m.name)}</span> ${m.child ? '<span class="text-[11px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">Trẻ em</span>' : ''}${m.child && !m.parent ? '<p class="text-xs text-rose-600">Chưa chọn bố/mẹ</p>' : ''}${m.deposit ? '<p class="text-xs text-teal-700">Đã đóng quỹ ' + money(m.deposit) + '</p>' : ''}</div></div><div class="flex flex-wrap justify-end gap-1 shrink-0 max-w-[50%]"><button onclick="addDeposit('${m.id}')" class="text-xs text-teal-700">Đóng quỹ</button>${m.child ? parentSelect(m) + '<button onclick="toggleChild(\'' + m.id + '\')" class="text-xs text-slate-500">→ Người lớn</button>' : ''}<button onclick="removeMember('${m.id}')" class="text-xs text-slate-400">Xóa</button></div></div>`).join('')
     : '<p class="text-xs text-slate-400 col-span-2 text-center py-6 bg-white rounded-xl border border-slate-200">Chưa có thành viên nào.</p>';
 }
 function addMember(e) {
@@ -744,8 +744,8 @@ function exactShares() {
       fs += v;
     } else auto.push(m.id);
   });
-  const left = t - fs, tw = auto.length, sh = {};
-  if (left > 0 && tw) auto.forEach(i => sh[i] = left / tw);
+  const left = t - fs, count = auto.length, sh = {};
+  if (left > 0 && count) auto.forEach(i => sh[i] = left / count);
   return { t, fixed, auto, left, sh, fs };
 }
 function updateSplitSummary() {
@@ -863,20 +863,10 @@ function deleteExpense(id) {
 function copySummaryToClipboard() {
   const total = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0), bs = balances(), tn = state.treasurerId ? mName(state.treasurerId) : 'Thủ quỹ chuyến đi';
   const pay = bs.filter(b => b.net < -1).sort((a, b) => a.net - b.net), rec = bs.filter(b => b.net > 1).sort((a, b) => b.net - a.net);
-  let t = `📊 CHIA TIỀN NHÓM: ${(state.tripName || 'TOUR').toUpperCase()}
-💰 Tổng chi: ${money(total)} | Thủ quỹ: ${tn}
-
-🔴 CẦN ĐÓNG THÊM:
-`;
-  t += pay.length ? pay.map(b => `• ${b.name}: đóng thêm ${money(Math.abs(b.net))}
-`).join('') : '- Không có
-';
-  t += '
-🟢 NHẬN LẠI TIỀN:
-';
-  t += rec.length ? rec.map(b => `• ${b.name}: nhận lại ${money(b.net)}
-`).join('') : '- Không có
-';
+  let t = `📊 CHIA TIỀN NHÓM: ${(state.tripName || 'TOUR').toUpperCase()}\n💰 Tổng chi: ${money(total)} | Thủ quỹ: ${tn}\n\n🔴 CẦN ĐÓNG THÊM:\n`;
+  t += pay.length ? pay.map(b => `• ${b.name}: đóng thêm ${money(Math.abs(b.net))}\n`).join('') : '- Không có\n';
+  t += '\n🟢 NHẬN LẠI TIỀN:\n';
+  t += rec.length ? rec.map(b => `• ${b.name}: nhận lại ${money(b.net)}\n`).join('') : '- Không có\n';
   try {
     navigator.clipboard.writeText(t).then(() => toast('Đã sao chép kết quả để dán vào Zalo!'), () => toast('Không sao chép được.'));
   } catch (e) {
@@ -884,7 +874,7 @@ function copySummaryToClipboard() {
   }
 }
 let lastBlob = null;
-const fileName = () => 'chia-tien-' + ((state.tripName || 'tour').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tour') + '.png';
+const fileName = () => 'chia-tien-' + ((state.tripName || 'tour').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'tour') + '.png';
 async function exportImage() {
   if (!state.expenses.length) {
     toast('Chưa có khoản chi để xuất.');
