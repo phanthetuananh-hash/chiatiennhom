@@ -1,567 +1,239 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>Chia Tiền Nhóm</title>
-<script>addEventListener("error",function(e){var d=document.getElementById("bootErr");if(!d){d=document.createElement("div");d.id="bootErr";d.style.cssText="position:fixed;left:0;right:0;top:0;z-index:99999;background:#be123c;color:#fff;font:13px/1.4 sans-serif;padding:10px 14px";(document.body||document.documentElement).appendChild(d)}d.textContent="Lỗi tải trang: "+(e.message||(e.target&&(e.target.src||e.target.href))||"không rõ")},true)</script>
-<script src="https://cdn.tailwindcss.com/3.4.17"></script>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style id="css">
-html{-webkit-text-size-adjust:100%}
-body{font-family:'Be Vietnam Pro',sans-serif;background:#f8fafc;color:#0f172a;-webkit-tap-highlight-color:transparent}
-.tab-active{border-bottom:2.5px solid #0d9488;color:#0d9488;font-weight:600}
-.card-shadow{box-shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(15,23,42,.04)}
-.wizard-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
-.wizard-backdrop.hidden{display:none}
-.fab{display:none}
-.share-only{display:none}.can-share .share-only{display:block}
-.ro header h1::after{content:" • Chỉ xem";font-size:12px;font-weight:500;color:#64748b}
-.ro .fab,.ro header button[onclick="openExpenseModal()"],.ro #tab-data,.ro #view-data,.ro #view-members>div:first-child,.ro [onchange^="setParent"],.ro [onclick^="removeMember"],.ro [onclick^="toggleChild"],.ro [onclick^="addDeposit"],.ro [onclick^="deleteExpense"],.ro [onclick^="openExpenseModal("],.ro [onclick^="toggleSettled"]{display:none!important}
-.ro #treasurerSelect{pointer-events:none}
-.amt-wrap{position:relative}.amt-wrap span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:13px;pointer-events:none}.amt-wrap input{padding-right:70px!important}
-@media (max-width:640px){
- header .rounded-full.bg-teal-50{display:none}
- header{padding-top:env(safe-area-inset-top)}
- input,select{font-size:16px!important;min-height:44px}
- input[type=checkbox]{min-height:0;width:20px;height:20px}
- header nav{position:fixed;left:0;right:0;bottom:0;max-width:none!important;background:#fff;border-top:1px solid #e2e8f0;gap:0!important;padding:0 0 env(safe-area-inset-bottom)!important;z-index:40}
- header nav button{flex:1;font-size:12px;padding:14px 4px!important;text-align:center;white-space:normal!important;line-height:1.2;min-width:0}
- .tab-active{border-bottom:0;border-top:2.5px solid #0d9488}
- main{padding-bottom:calc(140px + env(safe-area-inset-bottom))!important}
- header button[onclick="openExpenseModal()"]{display:none}
- .wizard-backdrop,#expenseModal{align-items:flex-end!important;padding:0!important}
- .wizard-backdrop>div,#expenseModal>div{max-width:none!important;border-radius:20px 20px 0 0!important;max-height:92dvh;overflow-y:auto;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
- #toast{left:16px;right:16px;bottom:calc(130px + env(safe-area-inset-bottom));text-align:center}
- #expenseListContainer button,#memberListContainer button,#needToPayList button,#receiveBackList button{padding:10px 12px;min-height:40px}
- body:has(#view-expenses:not(.hidden)) .fab{display:block;position:fixed;right:16px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:35;background:#0d9488;color:#fff;font-weight:600;font-size:14px;padding:14px 20px;border-radius:999px;box-shadow:0 6px 20px rgba(15,23,42,.3)}
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chia Tiền Nhóm — Quản Lý Chi Tiêu Du Lịch</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Be+Vietnam+Pro', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .tab-active { border-bottom: 2.5px solid #0d9488; color: #0d9488; font-weight: 600; }
+    .card-shadow { box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(15,23,42,0.04); }
+    .wizard-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .wizard-backdrop.hidden { display: none; }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col">
-<template id="tpl">
 
-<div id="onboardingScreen" class="wizard-backdrop">
- <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5">
-  <div class="flex items-center justify-between">
-   <div class="flex items-center gap-2.5">
-    <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold text-lg">₫</div>
-    <div><h1 class="text-base font-bold text-slate-900">Chia Tiền Nhóm</h1><p class="text-xs text-slate-500">Khởi tạo tour mới</p></div>
-   </div>
-   <span id="stepIndicator" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-teal-700">Bước 1 / 2</span>
-  </div>
-  <div id="step1Box" class="space-y-4">
-   <div>
-    <label for="wizardTripName" class="block text-sm font-semibold text-slate-800 mb-1.5">Bước 1: Đặt tên cho Tour</label>
-    <input id="wizardTripName" type="text" placeholder="Ví dụ: Tour Đà Lạt 3N2Đ" class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-teal-600">
-    <p id="step1Error" class="text-xs text-rose-600 mt-1.5 hidden">Vui lòng nhập tên Tour trước khi sang bước 2.</p>
-   </div>
-   <div class="flex items-center justify-between gap-2 pt-2">
-    <span></span>
-    <button id="nextStepBtn" type="button" class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold px-4 py-3 rounded-xl transition">Tiếp tục →</button>
-   </div>
-  </div>
-  <div id="step2Box" class="hidden space-y-4">
-   <div>
-    <div class="flex items-center justify-between mb-1.5">
-     <label for="wizardMemberInput" class="block text-sm font-semibold text-slate-800">Bước 2: Thành viên tham gia</label>
-     <button type="button" onclick="backToStep1()" class="text-xs text-slate-500 py-2">← Đổi tên</button>
+  <!-- Onboarding Wizard -->
+  <div id="onboardingScreen" class="wizard-backdrop">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold text-lg">₫</div>
+          <div>
+            <h1 class="text-base font-bold text-slate-900">Chia Tiền Nhóm</h1>
+            <p class="text-xs text-slate-500">Khởi tạo tour mới</p>
+          </div>
+        </div>
+        <span id="stepIndicator" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-teal-700">Bước 1 / 2</span>
+      </div>
+
+      <!-- Step 1 -->
+      <div id="step1Box" class="space-y-4">
+        <div>
+          <label for="wizardTripName" class="block text-sm font-semibold text-slate-800 mb-1.5">Bước 1: Đặt tên cho Tour</label>
+          <input id="wizardTripName" type="text" placeholder="Ví dụ: Tour Đà Lạt 3N2Đ, Đi Hà Giang..."
+            class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-teal-600" />
+          <p id="step1Error" class="text-xs text-rose-600 mt-1.5 hidden">Vui lòng nhập tên Tour trước khi sang bước 2.</p>
+        </div>
+        <div class="flex items-center justify-between pt-2">
+          <label class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-3 py-2 rounded-lg cursor-pointer transition">
+            Nhập tệp .JSON có sẵn
+            <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
+          </label>
+          <button id="nextStepBtn" type="button" class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition">
+            Tiếp tục →
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div id="step2Box" class="hidden space-y-4">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="wizardMemberInput" class="block text-sm font-semibold text-slate-800">Bước 2: Nhập thành viên tham gia</label>
+            <button type="button" onclick="backToStep1()" class="text-xs text-slate-500 hover:text-teal-700">← Đổi tên Tour</button>
+          </div>
+          <p class="text-xs text-slate-500 mb-2.5">Tour: <span id="wizardTripPreview" class="font-semibold text-slate-800"></span></p>
+          <div class="flex gap-2">
+            <input id="wizardMemberInput" type="text" placeholder="Nhập tên từng thành viên..."
+              class="flex-1 text-sm border border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:border-teal-600" />
+            <button id="addWizardMemberBtn" type="button" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium px-4 py-2 rounded-xl transition">
+              Thêm
+            </button>
+          </div>
+          <p id="step2Error" class="text-xs text-rose-600 mt-1.5 hidden">Vui lòng thêm ít nhất 1 thành viên tham gia.</p>
+        </div>
+
+        <div id="wizardMemberList" class="space-y-1.5 max-h-48 overflow-y-auto border border-slate-200 rounded-xl p-2.5 bg-slate-50">
+          <p class="text-xs text-slate-400 text-center py-3">Chưa có thành viên nào.</p>
+        </div>
+
+        <button id="finishOnboardingBtn" type="button" class="w-full bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold py-2.5 rounded-xl shadow-sm transition">
+          Bắt đầu ghi chi tiêu
+        </button>
+      </div>
     </div>
-    <p class="text-xs text-slate-500 mb-2.5">Tour: <span id="wizardTripPreview" class="font-semibold text-slate-800"></span></p>
-    <div class="flex gap-2">
-     <input id="wizardMemberInput" type="text" placeholder="Nhập tên từng thành viên..." class="flex-1 min-w-0 text-sm border border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:border-teal-600">
-     <button id="addWizardMemberBtn" type="button" class="bg-slate-800 text-white text-sm font-medium px-4 py-2 rounded-xl">Thêm</button>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">₫</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-bold text-slate-900 leading-tight">Chia Tiền Nhóm</h1>
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">Quỹ tập trung</span>
+          </div>
+          <input id="tripNameInput" type="text" value="" placeholder="Chưa đặt tên Tour"
+            class="text-xs text-slate-600 font-medium bg-transparent border-b border-transparent hover:border-slate-300 focus:border-teal-600 focus:outline-none py-0.5 w-52 transition" />
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <select id="currencySelect" class="text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg px-2.5 py-2 border border-slate-200 focus:outline-none">
+          <option value="VND">VND (₫)</option>
+          <option value="USD">USD ($)</option>
+          <option value="THB">THB (฿)</option>
+          <option value="JPY">JPY (¥)</option>
+          <option value="KRW">KRW (₩)</option>
+          <option value="EUR">EUR (€)</option>
+        </select>
+        <button onclick="openExpenseModal()" class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium px-3.5 py-2 rounded-lg shadow-sm transition">
+          + Thêm khoản chi
+        </button>
+      </div>
     </div>
-    <label class="flex items-center gap-2.5 mt-2.5 text-sm text-slate-700 py-1"><input id="wizardChild" type="checkbox" onchange="wizParentUI()" class="w-5 h-5 rounded text-teal-600"> Là trẻ em (tính 0,5 suất)</label><select id="wizardParent" style="display:none" class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2 bg-white mb-1"></select><div class="amt-wrap mt-1"><input id="wizardDeposit" type="text" inputmode="decimal" autocomplete="off" placeholder="Đóng quỹ trước (có thể bỏ trống)" class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:border-teal-600"><span>.000 ₫</span></div><p id="step2Error" class="text-xs text-rose-600 mt-1.5 hidden">Vui lòng thêm ít nhất 1 thành viên tham gia.</p>
-   </div>
-   <div id="wizardMemberList" class="space-y-1.5 max-h-48 overflow-y-auto border border-slate-200 rounded-xl p-2.5 bg-slate-50"></div>
-   <button id="finishOnboardingBtn" type="button" class="w-full bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold py-3 rounded-xl shadow-sm transition">Bắt đầu ghi chi tiêu</button>
-  </div>
- </div>
-</div>
 
-<header class="bg-white border-b border-slate-200 sticky top-0 z-30">
- <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-  <div class="flex items-center gap-2.5 min-w-0">
-   <div class="w-10 h-10 shrink-0 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">₫</div>
-   <div class="min-w-0">
-    <div class="flex items-center gap-2">
-     <h1 class="text-lg font-bold text-slate-900 leading-tight">Chia Tiền Nhóm</h1>
-     <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">Quỹ tập trung</span>
-    </div>
-    <input id="tripNameInput" type="text" placeholder="Chưa đặt tên Tour" class="text-xs text-slate-600 font-medium bg-transparent border-b border-transparent hover:border-slate-300 focus:border-teal-600 focus:outline-none py-0.5 w-52 max-w-full transition">
-   </div>
-  </div>
-  <div class="flex items-center gap-2">
-   <button onclick="openExpenseModal()" class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium px-3.5 py-2 rounded-lg shadow-sm transition">+ Thêm khoản chi</button>
-  </div>
- </div>
- <nav class="max-w-4xl mx-auto px-4 flex gap-6 text-sm text-slate-500 overflow-x-auto">
-  <button onclick="switchTab('expenses')" id="tab-expenses" class="py-2.5 whitespace-nowrap tab-active">Khoản chi (<span id="expenseCountBadge">0</span>)</button>
-  <button onclick="switchTab('settle')" id="tab-settle" class="py-2.5 whitespace-nowrap">Chốt sổ quỹ</button>
-  <button onclick="switchTab('members')" id="tab-members" class="py-2.5 whitespace-nowrap">Thành viên (<span id="memberCountBadge">0</span>)</button>
-  <button onclick="switchTab('data')" id="tab-data" class="py-2.5 whitespace-nowrap">Dữ liệu</button>
- </nav>
-</header>
+    <nav class="max-w-4xl mx-auto px-4 flex gap-6 text-sm text-slate-500 overflow-x-auto">
+      <button onclick="switchTab('expenses')" id="tab-expenses" class="py-2.5 whitespace-nowrap tab-active">Khoản chi (<span id="expenseCountBadge">0</span>)</button>
+      <button onclick="switchTab('settle')" id="tab-settle" class="py-2.5 whitespace-nowrap hover:text-slate-800">Chốt sổ quỹ</button>
+      <button onclick="switchTab('members')" id="tab-members" class="py-2.5 whitespace-nowrap hover:text-slate-800">Thành viên (<span id="memberCountBadge">0</span>)</button>
+      <button onclick="switchTab('data')" id="tab-data" class="py-2.5 whitespace-nowrap hover:text-slate-800">Sao lưu & Dữ liệu</button>
+    </nav>
+  </header>
 
-<main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6">
- <section class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
-  <div class="bg-white p-4 rounded-xl border border-slate-200/80 card-shadow"><p class="text-xs text-slate-500 mb-1">Tổng chi tiêu chuyến đi</p><p id="totalTripAmount" class="text-lg sm:text-xl font-bold text-slate-900">0 ₫</p></div>
-  <div class="bg-white p-4 rounded-xl border border-slate-200/80 card-shadow"><p class="text-xs text-slate-500 mb-1">Trung bình / người</p><p id="avgPerPersonAmount" class="text-lg sm:text-xl font-bold text-teal-700">0 ₫</p></div>
-  <div class="col-span-2 sm:col-span-1 bg-white p-4 rounded-xl border border-slate-200/80 card-shadow flex items-center justify-between">
-   <div><p class="text-xs text-slate-500 mb-1">Số khoản đã ghi</p><p id="totalItemsCount" class="text-lg sm:text-xl font-bold text-slate-800">0 khoản</p></div>
-   <button onclick="copySummaryToClipboard()" class="text-xs bg-slate-100 text-slate-700 font-medium px-3 py-2.5 rounded-lg">Sao chép Zalo</button>
-  </div>
- </section>
+  <!-- Main Content -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6">
+    <section class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
+      <div class="bg-white p-4 rounded-xl border border-slate-200/80 card-shadow">
+        <p class="text-xs text-slate-500 mb-1">Tổng chi tiêu chuyến đi</p>
+        <p id="totalTripAmount" class="text-lg sm:text-xl font-bold text-slate-900">0 ₫</p>
+      </div>
+      <div class="bg-white p-4 rounded-xl border border-slate-200/80 card-shadow">
+        <p class="text-xs text-slate-500 mb-1">Trung bình / người</p>
+        <p id="avgPerPersonAmount" class="text-lg sm:text-xl font-bold text-teal-700">0 ₫</p>
+      </div>
+      <div class="col-span-2 sm:col-span-1 bg-white p-4 rounded-xl border border-slate-200/80 card-shadow flex items-center justify-between">
+        <div>
+          <p class="text-xs text-slate-500 mb-1">Số khoản đã ghi</p>
+          <p id="totalItemsCount" class="text-lg sm:text-xl font-bold text-slate-800">0 khoản</p>
+        </div>
+        <button onclick="copySummaryToClipboard()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-3 py-2 rounded-lg transition">
+          Sao chép Zalo
+        </button>
+      </div>
+    </section>
 
- <section id="view-expenses" class="space-y-4">
-  <div id="fundCard"></div>
-  <div class="flex flex-wrap items-center justify-between gap-2">
-   <h2 class="text-base font-bold text-slate-800">Danh sách khoản chi tiêu</h2>
-   <select id="filterPayerSelect" onchange="renderExpenses()" class="text-xs bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-slate-600"><option value="all">Tất cả người trả</option></select>
-  </div>
-  <div id="expenseListContainer" class="space-y-2.5"></div>
- </section>
+    <section id="view-expenses" class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-base font-bold text-slate-800">Danh sách khoản chi tiêu</h2>
+        <select id="filterPayerSelect" onchange="renderExpenses()" class="text-xs bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-slate-600">
+          <option value="all">Tất cả người trả</option>
+        </select>
+      </div>
+      <div id="expenseListContainer" class="space-y-2.5"></div>
+    </section>
 
- <section id="view-settle" class="hidden space-y-5">
-  <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow flex flex-wrap items-center justify-between gap-3">
-   <div><h2 class="text-base font-bold text-slate-800">Chốt sổ qua Thủ quỹ</h2><p class="text-xs text-slate-500 mt-0.5">Người thiếu nộp tiền cho thủ quỹ; thủ quỹ hoàn trả lại cho người ứng dư.</p></div>
-   <div class="flex items-center gap-2">
-    <label for="treasurerSelect" class="text-xs font-medium text-slate-600">Thủ quỹ:</label>
-    <select id="treasurerSelect" onchange="updateTreasurer(this.value)" class="text-sm font-medium bg-teal-50 border border-teal-200 text-teal-800 rounded-lg px-3 py-1.5 focus:outline-none"><option value="">Thủ quỹ chuyến đi</option></select>
-   </div>
-  </div>
-  <div class="bg-slate-900 text-white p-4 rounded-xl flex flex-wrap items-center justify-between gap-4">
-   <div><p class="text-xs text-slate-400">Tổng cần thu thêm vào quỹ</p><p id="totalCollectAmount" class="text-lg font-bold text-rose-400">0 ₫</p></div>
-   <div class="sm:text-right"><p class="text-xs text-slate-400">Tổng cần hoàn trả cho người ứng dư</p><p id="totalRefundAmount" class="text-lg font-bold text-emerald-400">0 ₫</p></div>
-  </div>
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-   <div class="bg-white p-4 rounded-xl border border-rose-200/80 card-shadow space-y-3">
-    <div class="flex items-center justify-between border-b border-slate-100 pb-2.5"><h3 class="text-sm font-bold text-rose-700">↓ Cần đóng thêm cho thủ quỹ</h3><span id="collectProgressText" class="text-xs font-medium text-slate-500">Đã thu 0%</span></div>
-    <div id="needToPayList" class="space-y-2.5"></div>
-   </div>
-   <div class="bg-white p-4 rounded-xl border border-emerald-200/80 card-shadow space-y-3">
-    <div class="flex items-center justify-between border-b border-slate-100 pb-2.5"><h3 class="text-sm font-bold text-emerald-700">↑ Được thủ quỹ hoàn lại</h3><span id="refundProgressText" class="text-xs font-medium text-slate-500">Đã hoàn 0%</span></div>
-    <div id="receiveBackList" class="space-y-2.5"></div>
-   </div>
-  </div>
-  <div class="bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
-   <div class="px-4 py-3 border-b border-slate-100 flex flex-wrap gap-2 items-center justify-between">
-    <h3 class="text-sm font-bold text-slate-800">Chi tiết từng người</h3>
-    <button onclick="copySummaryToClipboard()" class="text-xs bg-teal-600 text-white font-medium px-3 py-2.5 rounded-lg">Sao chép kết quả chốt sổ</button>
-   </div>
-   <div class="overflow-x-auto">
-    <table class="w-full text-sm text-left">
-     <thead class="bg-slate-50 text-xs text-slate-500"><tr><th class="px-4 py-2.5">Thành viên</th><th class="px-4 py-2.5 text-right">Đã đóng quỹ</th><th class="px-4 py-2.5 text-right">Đã ứng</th><th class="px-4 py-2.5 text-right">Tiêu dùng</th><th class="px-4 py-2.5 text-right">Chênh lệch</th></tr></thead>
-     <tbody id="memberSummaryTable" class="divide-y divide-slate-100"></tbody>
-    </table>
-   </div>
-  </div>
- </section>
+    <section id="view-settle" class="hidden space-y-5">
+      <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-800">Chốt sổ qua Người tổng hợp / Thủ quỹ</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Người thiếu nộp tiền cho thủ quỹ; thủ quỹ hoàn trả lại cho người đã ứng dư.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="treasurerSelect" class="text-xs font-medium text-slate-600">Thủ quỹ:</label>
+          <select id="treasurerSelect" onchange="updateTreasurer(this.value)" class="text-sm font-medium bg-teal-50 border border-teal-200 text-teal-800 rounded-lg px-3 py-1.5 focus:outline-none">
+            <option value="">Thủ quỹ chuyến đi</option>
+          </select>
+        </div>
+      </div>
 
- <section id="view-members" class="hidden space-y-4">
-  <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow">
-   <h2 class="text-base font-bold text-slate-800 mb-3">Thêm thành viên tham gia</h2>
-   <form onsubmit="addMember(event)" class="flex flex-wrap gap-2"><label class="order-last w-full flex items-center gap-2.5 text-sm text-slate-700 py-1"><input id="newMemberChild" type="checkbox" onchange="memParentUI()" class="w-5 h-5 rounded text-teal-600"> Là trẻ em (tính 0,5 suất)</label><select id="newMemberParent" style="display:none" class="order-last w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white"></select><div class="order-last w-full amt-wrap"><input id="newMemberDeposit" type="text" inputmode="decimal" autocomplete="off" placeholder="Đóng quỹ trước (có thể bỏ trống)" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-teal-600"><span>.000 ₫</span></div>
-    <input id="newMemberName" type="text" placeholder="Nhập tên thành viên..." required="" class="flex-1 min-w-0 text-sm border border-slate-300 rounded-lg px-3.5 py-2 focus:outline-none focus:border-teal-600">
-    <button type="submit" class="bg-teal-600 text-white text-sm font-medium px-4 py-2 rounded-lg">Thêm</button>
-   </form>
-  </div>
-  <div id="memberListContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
- </section>
+      <div class="bg-slate-900 text-white p-4 rounded-xl flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p class="text-xs text-slate-400">Tổng cần thu thêm vào quỹ</p>
+          <p id="totalCollectAmount" class="text-lg font-bold text-rose-400">0 ₫</p>
+        </div>
+        <div class="text-xs text-slate-400 hidden sm:block">⇄ Đối soát cân bằng quỹ ⇄</div>
+        <div class="sm:text-right">
+          <p class="text-xs text-slate-400">Tổng cần hoàn trả cho người ứng dư</p>
+          <p id="totalRefundAmount" class="text-lg font-bold text-emerald-400">0 ₫</p>
+        </div>
+      </div>
 
- <section id="view-data" class="hidden space-y-4">
-  <div class="share-only bg-white p-5 rounded-xl border border-teal-200 card-shadow space-y-3"><h2 class="text-base font-bold text-slate-800">Link theo dõi cho mọi người</h2><p class="text-xs text-slate-500">Bấm “Cập nhật link chia sẻ” mỗi khi bạn muốn mọi người thấy số liệu mới. Người có link chỉ xem được, không sửa được. Hãy bật chia sẻ cho trang này bằng nút Chia sẻ của Claude để người ngoài mở được link.</p><div class="flex flex-wrap gap-3"><button onclick="shareNow()" class="w-full sm:w-auto bg-teal-600 text-white text-sm font-semibold px-4 py-3.5 rounded-lg">Cập nhật link chia sẻ</button><button onclick="copyShareLink()" class="w-full sm:w-auto bg-slate-100 text-slate-800 text-sm font-semibold px-4 py-3.5 rounded-lg">Sao chép link</button></div></div>
-  <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow space-y-4">
-   <div><h2 class="text-base font-bold text-slate-800">Xuất bảng tổng hợp</h2><p class="text-xs text-slate-500 mt-1">Tạo ảnh bảng tính gồm toàn bộ khoản chi và kết quả chốt sổ để lưu hoặc gửi vào Zalo. Dữ liệu tự động lưu trên trình duyệt của bạn.</p></div>
-   <div class="flex flex-wrap gap-3">
-    <button onclick="exportImage()" class="w-full sm:w-auto bg-teal-600 text-white text-sm font-semibold px-4 py-3.5 rounded-lg">Xuất ảnh bảng Excel</button>
-    
-    <button onclick="resetAllData()" class="bg-rose-50 text-rose-700 text-sm font-medium px-4 py-3 rounded-lg border border-rose-200">Xóa toàn bộ &amp; tạo Tour mới</button>
-   </div>
-  </div>
- </section>
-</main>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white p-4 rounded-xl border border-rose-200/80 card-shadow space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <h3 class="text-sm font-bold text-rose-700">↓ Cần đóng thêm cho thủ quỹ</h3>
+            <span id="collectProgressText" class="text-xs font-medium text-slate-500">Đã thu 0%</span>
+          </div>
+          <div id="needToPayList" class="space-y-2.5"></div>
+        </div>
 
-<div id="expenseModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
- <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 shadow-xl space-y-4">
-  <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-   <h3 id="modalTitle" class="text-base font-bold text-slate-900">Thêm khoản chi mới</h3>
-   <button type="button" onclick="closeExpenseModal()" class="text-slate-400 text-2xl leading-none px-2">×</button>
-  </div>
-  <form id="expenseForm" onsubmit="saveExpense(event)" class="space-y-4">
-   <input type="hidden" id="editingExpenseId">
-   <div class="flex flex-wrap gap-1.5">
-    <button type="button" onclick="setQuickTitle('Ăn uống')" class="text-xs bg-slate-100 px-3 py-2 rounded-md">Ăn uống</button>
-    <button type="button" onclick="setQuickTitle('Khách sạn / Homestay')" class="text-xs bg-slate-100 px-3 py-2 rounded-md">Khách sạn</button>
-    <button type="button" onclick="setQuickTitle('Xe di chuyển / Xăng')" class="text-xs bg-slate-100 px-3 py-2 rounded-md">Di chuyển</button>
-    <button type="button" onclick="setQuickTitle('Vé tham quan')" class="text-xs bg-slate-100 px-3 py-2 rounded-md">Vé tham quan</button>
-    <button type="button" onclick="setQuickTitle('Cà phê / Đồ uống')" class="text-xs bg-slate-100 px-3 py-2 rounded-md">Cà phê</button>
-   </div>
-   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-    <div><label class="block text-xs font-medium text-slate-700 mb-1">Nội dung chi *</label><input id="expTitle" type="text" required="" placeholder="VD: Ăn trưa, vé xe..." class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-teal-600"></div>
-    <div><label class="block text-xs font-medium text-slate-700 mb-1">Số tiền (nghìn đồng) *</label><div class="amt-wrap"><input id="expAmount" type="text" inputmode="decimal" autocomplete="off" required="" placeholder="0" oninput="recalculateSplitPreview()" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-teal-600"><span>.000 ₫</span></div></div>
-   </div>
-   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-    <div><label class="block text-xs font-medium text-slate-700 mb-1">Người đứng ra trả tiền *</label><select id="expPayer" required="" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white"></select></div>
-    <div><label class="block text-xs font-medium text-slate-700 mb-1">Cách chia</label>
-     <select id="expSplitMode" onchange="toggleSplitMode()" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white"><option value="equal">Chia đều cho người tham gia</option><option value="exact">Nhập số tiền riêng từng người</option></select></div>
-   </div>
-   <div>
-    <div class="flex items-center justify-between mb-1.5"><label class="text-xs font-medium text-slate-700">Chia cho những ai?</label><button type="button" onclick="selectAllParticipants()" class="text-xs text-teal-600 font-medium py-2">Chọn tất cả</button></div>
-    <div id="splitSummary" class="rounded-xl px-3 py-2.5 mb-2 text-sm"></div><p id="splitHint" class="text-xs text-slate-500 mb-2">Chỉ cần nhập số cho người trả riêng. Người không nhập sẽ chia đều phần còn lại.</p><label id="kidsRow" style="display:none" class="flex items-center gap-2.5 text-sm text-slate-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2.5 mb-2"><input id="kidsTick" type="checkbox" class="w-5 h-5 rounded text-teal-600" onchange="applyKidVisibility()"> Chia cho trẻ em (tính 0,5 suất)</label><div id="participantsContainer" class="space-y-2 max-h-48 overflow-y-auto border border-slate-200 rounded-xl p-3 bg-slate-50/60"></div>
-    <p id="splitValidationMsg" class="text-xs text-rose-600 mt-1 hidden"></p>
-   </div>
-   <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
-    <button type="button" onclick="closeExpenseModal()" class="px-4 py-3 text-sm font-medium text-slate-600 rounded-lg">Hủy</button>
-    <button type="submit" class="px-5 py-3 text-sm font-medium bg-teal-600 text-white rounded-lg shadow-sm">Lưu khoản chi</button>
-   </div>
-  </form>
- </div>
-</div>
+        <div class="bg-white p-4 rounded-xl border border-emerald-200/80 card-shadow space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <h3 class="text-sm font-bold text-emerald-700">↑ Được thủ quỹ hoàn lại tiền</h3>
+            <span id="refundProgressText" class="text-xs font-medium text-slate-500">Đã hoàn 0%</span>
+          </div>
+          <div id="receiveBackList" class="space-y-2.5"></div>
+        </div>
+      </div>
 
-<div id="imgModal" class="fixed inset-0 bg-slate-900/95 hidden flex-col z-[70]" style="padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)">
- <div class="flex items-center justify-between px-4 py-3 text-white"><p class="text-sm font-semibold">Bảng tổng hợp (dạng ảnh)</p><button type="button" onclick="closeImgModal()" class="text-sm px-3 py-2">Đóng</button></div>
- <div class="flex-1 min-h-0 overflow-auto px-3"><img id="exportImg" alt="Bảng tổng hợp chi tiêu" class="bg-white rounded-lg" onclick="toggleImgZoom()"></div>
- <div class="p-3 space-y-2"><p class="text-xs text-slate-300 text-center">Chạm vào ảnh để phóng to. Nhấn giữ ảnh để lưu vào thư viện.</p><div class="flex gap-2"><button type="button" onclick="downloadImg()" class="flex-1 bg-teal-600 text-white text-sm font-semibold py-3.5 rounded-xl">Tải ảnh</button><button type="button" onclick="shareImg()" class="flex-1 bg-white text-slate-800 text-sm font-semibold py-3.5 rounded-xl">Chia sẻ</button></div></div>
-</div>
-<div id="depModal" class="wizard-backdrop hidden"><div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-3"><h3 class="text-base font-bold text-slate-900">Đóng quỹ thêm cho <span id="depName"></span></h3><div class="amt-wrap"><input id="depInput" type="text" inputmode="decimal" autocomplete="off" placeholder="0" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2" /><span>.000 ₫</span></div><div class="flex justify-end gap-2"><button type="button" onclick="closeDeposit()" class="px-4 py-3 text-sm text-slate-600 rounded-lg">Hủy</button><button type="button" onclick="confirmDeposit()" class="px-5 py-3 text-sm font-semibold bg-teal-600 text-white rounded-lg">Lưu</button></div></div></div>
-<button class="fab" onclick="openExpenseModal()">+ Thêm khoản chi</button>
-<div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
+      <div class="bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-800">Chi tiết đã ứng & tiêu dùng từng người</h3>
+          <button onclick="copySummaryToClipboard()" class="text-xs bg-teal-600 hover:bg-teal-700 text-white font-medium px-3 py-1.5 rounded-lg transition">
+            Sao chép kết quả chốt sổ
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-xs text-slate-500 uppercase">
+              <tr>
+                <th class="px-4 py-2.5">Thành viên</th>
+                <th class="px-4 py-2.5 text-right">Đã ứng trước</th>
+                <th class="px-4 py-2.5 text-right">Tiêu dùng thực tế</th>
+                <th class="px-4 py-2.5 text-right">Chênh lệch</th>
+              </tr>
+            </thead>
+            <tbody id="memberSummaryTable" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
 
-</template>
-<script id="seed" type="application/json">null</script>
-<script id="app">
-document.body.prepend(document.getElementById("tpl").content.cloneNode(true));
-const KEY='chia_tien_nhom_v3',COLORS=['bg-teal-600','bg-indigo-600','bg-amber-600','bg-rose-600','bg-emerald-600','bg-sky-600','bg-purple-600'];
-const $=i=>document.getElementById(i);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const empty=()=>({tripName:'',currency:'VND',treasurerId:'',members:[],expenses:[],settledMembers:{}});
-let state=empty(),draft=[];
+    <section id="view-members" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-xl border border-slate-200 card-shadow">
+        <h2 class="text-base font-bold text-slate-800 mb-3">Thêm thành viên tham gia</h2>
+        <form onsubmit="addMember(event)" class="flex gap-2">
+          <input id="newMemberName" type="text" placeholder="Nhập tên thành viên..." required
+            class="flex-1 text-sm border border-slate-300 rounded-lg px-3.5 py-2 focus:outline-none focus:border-teal-600" />
+          <button type="submit" class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
+            Thêm
+          </button>
+        </form>
+      </div>
+      <div id="memberListContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </section>
 
-function init(){
- try{const sd=JSON.parse($('seed').textContent);if(sd)state={...empty(),...sd}}catch(e){}
- try{const s=localStorage.getItem(KEY);if(s)state={...empty(),...JSON.parse(s)}}catch(e){}
- $('expSplitMode').parentElement.style.display='none';
- $('tripNameInput').value=state.tripName||'';
- $('nextStepBtn').addEventListener('click',goToStep2);
- $('wizardTripName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();goToStep2()}});
- $('addWizardMemberBtn').addEventListener('click',addWizardMember);
- $('wizardMemberInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addWizardMember()}});
- $('finishOnboardingBtn').addEventListener('click',finishOnboarding);
- $('tripNameInput').addEventListener('input',e=>{state.tripName=e.target.value;save()});
- checkOnboarding();renderAll();identify();
-}
-function checkOnboarding(){
- const w=$('onboardingScreen');
- if(!(state.tripName&&state.tripName.trim())||!state.members.length){
-  draft=[...state.members];$('wizardTripName').value=state.tripName||'';
-  $('step1Error').classList.add('hidden');$('step2Error').classList.add('hidden');
-  $('step1Box').classList.remove('hidden');$('step2Box').classList.add('hidden');
-  $('stepIndicator').textContent='Bước 1 / 2';renderWizardMembers();w.classList.remove('hidden');
- }else w.classList.add('hidden');
-}
-function goToStep2(){
- const name=($('wizardTripName').value||'').trim();
- if(!name){$('step1Error').classList.remove('hidden');$('wizardTripName').focus();return}
- $('step1Error').classList.add('hidden');state.tripName=name;$('tripNameInput').value=name;$('wizardTripPreview').textContent=name;
- $('step1Box').classList.add('hidden');$('step2Box').classList.remove('hidden');$('stepIndicator').textContent='Bước 2 / 2';renderWizardMembers();
-}
-function backToStep1(){$('step2Box').classList.add('hidden');$('step1Box').classList.remove('hidden');$('stepIndicator').textContent='Bước 1 / 2'}
-function addWizardMember(){
- const i=$('wizardMemberInput'),n=(i.value||'').trim();if(!n)return;
- const kid=$('wizardChild').checked,par=$('wizardParent').value;if(kid&&!par){toast('Hãy chọn bố hoặc mẹ của bé.');return}
- draft.push({id:'m_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),name:n,child:kid,parent:kid?par:'',deposit:toVnd($('wizardDeposit').value)});$('wizardChild').checked=false;$('wizardParent').style.display='none';$('wizardDeposit').value='';
- i.value='';$('step2Error').classList.add('hidden');renderWizardMembers();i.focus();
-}
-function removeWizardMember(id){if(draft.some(k=>k.parent===id)){toast('Hãy xóa các bé của người này trước.');return}draft=draft.filter(m=>m.id!==id);renderWizardMembers()}
-function parentOpts(list){return '<option value="">Chọn bố hoặc mẹ của bé...</option>'+list.filter(m=>!m.child).map(m=>'<option value="'+m.id+'">'+esc(m.name)+'</option>').join('')}
-function wizParentUI(){const on=$('wizardChild').checked,s=$('wizardParent');s.style.display=on?'':'none';if(on)s.innerHTML=parentOpts(draft)}
-function memParentUI(){const on=$('newMemberChild').checked,s=$('newMemberParent');s.style.display=on?'':'none';if(on)s.innerHTML=parentOpts(state.members)}
-const pName=(list,id)=>(list.find(x=>x.id===id)||{}).name||'';
-function parentSelect(m){return '<select class="text-xs border border-slate-300 rounded px-1 py-1 bg-white max-w-[9rem]" onchange="setParent(\''+m.id+'\',this.value)"><option value="">Chọn bố/mẹ...</option>'+state.members.filter(x=>!x.child).map(x=>'<option value="'+x.id+'"'+(x.id===m.parent?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select>'}
-function setParent(id,pid){const m=state.members.find(x=>x.id===id);if(m){m.parent=pid;save();renderAll()}}
-function renderWizardMembers(){
- $('wizardMemberList').innerHTML=draft.length?draft.map((m,i)=>`<div class="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-slate-200/80"><div class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-full ${COLORS[i%7]} text-white text-xs font-bold flex items-center justify-center">${esc(m.name.charAt(0).toUpperCase())}</span><span class="text-sm font-medium text-slate-800">${esc(m.name)}</span>${m.child?'<span class="text-[11px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">Trẻ em ×0,5'+(m.parent?' • con của '+esc(pName(draft,m.parent)):'')+'</span>':''}${m.deposit?'<span class="text-[11px] px-1.5 py-0.5 rounded bg-teal-50 text-teal-700">Quỹ '+money(m.deposit)+'</span>':''}</div><button type="button" onclick="removeWizardMember('${m.id}')" class="text-xs text-slate-400 px-2 py-2">Xóa</button></div>`).join(''):'<p class="text-xs text-slate-400 text-center py-3">Chưa có thành viên nào. Nhập tên và bấm Thêm.</p>';
-}
-function finishOnboarding(){
- if(!state.tripName||!state.tripName.trim()){backToStep1();return}
- if(!draft.length){$('step2Error').classList.remove('hidden');return}
- state.members=[...draft];save();$('onboardingScreen').classList.add('hidden');renderAll();
- toast(`Đã tạo Tour “${state.tripName}” với ${state.members.length} thành viên`);
-}
-let RO=false,ART=null;
-function save(){if(RO)return;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
-const HEAD='<!DOCTYPE html>\n<html lang="vi">\n<head>\n<meta charset="UTF-8" />\n<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />\n<title>Chia Tiền Nhóm</title>\n<script>addEventListener("error",function(e){var d=document.getElementById("bootErr");if(!d){d=document.createElement("div");d.id="bootErr";d.style.cssText="position:fixed;left:0;right:0;top:0;z-index:99999;background:#be123c;color:#fff;font:13px/1.4 sans-serif;padding:10px 14px";(document.body||document.documentElement).appendChild(d)}d.textContent="Lỗi tải trang: "+(e.message||(e.target&&(e.target.src||e.target.href))||"không rõ")},true)<\/script>\n<script src="https://cdn.tailwindcss.com/3.4.17"><\/script>\n<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">\n';
-function buildHtml(){
- const seed=JSON.stringify(state).replace(/</g,'\\u003c');
- return HEAD+'<style id="css">'+$('css').textContent+'</style>\n</head>\n<body class="min-h-screen flex flex-col">\n<template id="tpl">'+$('tpl').innerHTML+'</template>\n<script id="seed" type="application/json">'+seed+'<\/script>\n<script id="app">'+$('app').textContent+'<\/script>\n</body>\n</html>';
-}
-async function identify(){
- try{
-  if(!window.claude||!claude.use)return;
-  const u=await claude.use('user'),a=await claude.use('artifact');
-  const owner=u?((await u.isOwner())||(await u.canEdit())):false;
-  if(!owner){
-   RO=true;document.body.classList.add('ro');
-   try{const sd=JSON.parse($('seed').textContent);state={...empty(),...(sd||{})}}catch(e){}
-   $('onboardingScreen').classList.add('hidden');$('tripNameInput').value=state.tripName||'';$('tripNameInput').readOnly=true;switchTab('expenses');return;
-  }
-  if(a){ART=a;document.body.classList.add('can-share')}
- }catch(e){}
-}
-async function shareNow(){
- if(!ART){toast('Tính năng này chỉ có khi mở trang trên Claude.');return}
- save();toast('Đang cập nhật link chia sẻ...');
- try{await ART.publish(buildHtml())}catch(e){toast(e&&e.code==='not_writer'?'Bạn không có quyền cập nhật.':'Chưa cập nhật được. Hãy thử lại.')}
-}
-function copyShareLink(){
- const u=location.href.split('#')[0];
- try{navigator.clipboard.writeText(u).then(()=>toast('Đã sao chép link. Gửi cho mọi người nhé!'),()=>toast('Không sao chép được.'))}catch(e){toast('Không sao chép được.')}
-}
-function fundInfo(){const dep=state.members.reduce((s,m)=>s+Number(m.deposit||0),0),spent=state.expenses.filter(e=>e.payerId==='fund').reduce((s,e)=>s+Number(e.amount||0),0);return {dep,spent,bal:dep-spent}}
-function renderFund(){
- const f=fundInfo(),el=$('fundCard');if(!el)return;
- if(!f.dep&&!f.spent){el.innerHTML='';return}
- el.innerHTML=`<div class="rounded-xl p-4 text-white card-shadow ${f.bal<0?'bg-rose-700':'bg-teal-700'}"><p class="text-xs opacity-80">Quỹ chung • số dư thực tế</p><p class="text-2xl font-bold">${money(f.bal)}</p><p class="text-xs opacity-80 mt-1">Đã đóng ${money(f.dep)} • Đã chi từ quỹ ${money(f.spent)}</p></div>`;
-}
-let depId=null;
-function addDeposit(id){
- const m=state.members.find(x=>x.id===id);if(!m)return;
- depId=id;$('depName').textContent=m.name;$('depInput').value='';$('depModal').classList.remove('hidden');$('depModal').classList.add('flex');setTimeout(()=>$('depInput').focus(),50);
-}
-function closeDeposit(){$('depModal').classList.add('hidden');$('depModal').classList.remove('flex')}
-function confirmDeposit(){
- const m=state.members.find(x=>x.id===depId);if(!m)return;
- const a=toVnd($('depInput').value);if(!a){toast('Nhập số tiền lớn hơn 0.');return}
- closeDeposit();
- m.deposit=Number(m.deposit||0)+a;save();renderAll();toast('Đã thêm '+money(a)+' vào quỹ chung');
-}
-function money(a){return Math.round(Number(a||0)).toLocaleString('vi-VN')+' ₫'}
-const K=1000,toVnd=v=>Math.round((parseFloat(String(v).replace(',','.'))||0)*K);
-let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('opacity-0');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('opacity-0'),2400)}
-function switchTab(t){
- ['expenses','settle','members','data'].forEach(x=>{$('view-'+x).classList.add('hidden');$('tab-'+x).classList.remove('tab-active')});
- $('view-'+t).classList.remove('hidden');$('tab-'+t).classList.add('tab-active');renderAll();window.scrollTo(0,0);
-}
-const mName=id=>{if(id==='fund')return 'Quỹ chung';const m=state.members.find(x=>x.id===id);return m?m.name:'Thành viên đã xóa'};
-function renderAll(){renderFund();renderSummary();renderExpenses();renderMembers();renderSettle();updateDropdowns()}
-function renderSummary(){
- const total=state.expenses.reduce((s,e)=>s+Number(e.amount||0),0),c=state.members.length;
- $('totalTripAmount').textContent=money(total);$('avgPerPersonAmount').textContent=money(c?total/c:0);
- $('totalItemsCount').textContent=state.expenses.length+' khoản';$('expenseCountBadge').textContent=state.expenses.length;$('memberCountBadge').textContent=c;
-}
-function updateDropdowns(){
- const f=$('filterPayerSelect'),cur=f.value,opts=state.members.filter(m=>!m.child).map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('');
- f.innerHTML='<option value="all">Tất cả người trả</option>'+(fundInfo().dep||state.expenses.some(e=>e.payerId==='fund')?'<option value="fund">Quỹ chung</option>':'')+opts;f.value=cur||'all';
- $('treasurerSelect').innerHTML='<option value="">Thủ quỹ chuyến đi</option>'+opts;$('treasurerSelect').value=state.treasurerId||'';
-}
-function renderExpenses(){
- const f=$('filterPayerSelect').value,list=f==='all'?state.expenses:state.expenses.filter(e=>e.payerId===f),c=$('expenseListContainer');
- if(!list.length){c.innerHTML='<div class="bg-white border border-dashed border-slate-300 rounded-xl p-8 text-center"><p class="text-sm text-slate-500">Chưa có khoản chi nào được ghi nhận.</p></div>';return}
- c.innerHTML=list.slice().reverse().map(e=>{
-  const ids=Object.keys(e.splits||{}).filter(i=>e.splits[i]>0),names=ids.length===state.members.length&&ids.length?'Tất cả thành viên':ids.map(mName).map(esc).join(', ');
-  return `<div class="bg-white p-4 rounded-xl border border-slate-200/90 card-shadow flex items-center justify-between gap-3"><div class="min-w-0 flex-1"><div class="flex items-center gap-2"><h4 class="text-sm font-bold text-slate-900 truncate">${esc(e.title)}</h4><span class="text-[11px] text-slate-400">${esc(e.date||'')}</span></div><p class="text-xs text-slate-600 mt-1"><span class="font-semibold text-teal-700">${esc(mName(e.payerId))}</span> đã trả • Chia cho: <span class="text-slate-500">${names}</span></p></div><div class="text-right shrink-0"><p class="text-sm sm:text-base font-bold text-slate-900">${money(e.amount)}</p><div class="flex items-center justify-end gap-1 mt-1"><button onclick="openExpenseModal('${e.id}')" class="text-xs text-slate-500">Sửa</button><button onclick="deleteExpense('${e.id}')" class="text-xs text-rose-500">Xóa</button></div></div></div>`;
- }).join('');
-}
-function balances(){
- const raw=balancesRaw(),by={},out=[];raw.forEach(b=>{b.kids=[];by[b.id]=b});
- raw.forEach(b=>{const m=state.members.find(x=>x.id===b.id),p=m&&m.child&&by[m.parent];
-  if(p&&!by[m.parent].child){p.deposit+=b.deposit;p.paid+=b.paid;p.consumed+=b.consumed;p.net+=b.net;p.kids.push(b.name)}else out.push(b)});
- out.forEach(b=>{if(b.kids.length)b.name+=' (+'+b.kids.join(', ')+')'});
- return out;
-}
-function balancesRaw(){
- const s={};state.members.forEach(m=>s[m.id]={id:m.id,name:m.name,child:!!m.child,deposit:Number(m.deposit||0),paid:0,consumed:0,net:0});
- state.expenses.forEach(e=>{if(s[e.payerId])s[e.payerId].paid+=Number(e.amount||0);Object.entries(e.splits||{}).forEach(([i,v])=>{if(s[i])s[i].consumed+=Number(v||0)})});
- return Object.values(s).map(b=>({...b,net:b.deposit+b.paid-b.consumed}));
-}
-function updateTreasurer(id){state.treasurerId=id;save();renderSettle()}
-function toggleSettled(id){state.settledMembers[id]=!state.settledMembers[id];save();renderSettle()}
-function settleCard(b,pay,tn){
- const done=!!state.settledMembers[b.id],tr=b.id===state.treasurerId,col=pay?'rose':'emerald';
- const sub=pay?(tr?'Tự bù trừ vào quỹ đang giữ':'Nộp cho '+tn):(tr?'Giữ lại từ quỹ thu được':'Nhận từ '+tn);
- const lbl=done?(pay?'✓ Đã thu':'✓ Đã hoàn'):(pay?'Đánh dấu đã thu':'Đánh dấu đã hoàn');
- return `<div class="p-3 rounded-xl border ${done?'bg-slate-50 border-slate-200 opacity-70':`bg-${col}-50/40 border-${col}-200/80`} flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-sm font-bold text-slate-800 ${done?'line-through':''}">${esc(b.name)}</p><p class="text-[11px] text-slate-500">${esc(sub)}</p></div><div class="text-right shrink-0"><p class="text-sm font-bold text-${col}-600">${pay?'':'+'}${money(Math.abs(b.net))}</p><button onclick="toggleSettled('${b.id}')" class="mt-1 text-[11px] font-medium px-2.5 py-0.5 rounded-md ${done?'bg-slate-200 text-slate-700':`bg-${col}-600 text-white`}">${lbl}</button></div></div>`;
-}
-function renderSettle(){
- const bs=balances(),tn=state.treasurerId?mName(state.treasurerId):'Thủ quỹ chuyến đi';
- const pay=bs.filter(b=>b.net<-1).sort((a,b)=>a.net-b.net),rec=bs.filter(b=>b.net>1).sort((a,b)=>b.net-a.net);
- const tc=pay.reduce((s,b)=>s+Math.abs(b.net),0),tr=rec.reduce((s,b)=>s+b.net,0);
- $('totalCollectAmount').textContent=money(tc);$('totalRefundAmount').textContent=money(tr);
- const cd=pay.filter(b=>state.settledMembers[b.id]).reduce((s,b)=>s+Math.abs(b.net),0),rd=rec.filter(b=>state.settledMembers[b.id]).reduce((s,b)=>s+b.net,0);
- $('collectProgressText').textContent='Đã thu '+(tc?Math.round(cd/tc*100):100)+'%';$('refundProgressText').textContent='Đã hoàn '+(tr?Math.round(rd/tr*100):100)+'%';
- $('needToPayList').innerHTML=pay.length?pay.map(b=>settleCard(b,true,tn)).join(''):'<p class="text-xs text-slate-400 py-3 text-center">Không có thành viên nào cần đóng thêm.</p>';
- $('receiveBackList').innerHTML=rec.length?rec.map(b=>settleCard(b,false,tn)).join(''):'<p class="text-xs text-slate-400 py-3 text-center">Không có thành viên nào cần hoàn tiền.</p>';
- $('memberSummaryTable').innerHTML=bs.map(b=>`<tr><td class="px-4 py-2.5 font-medium text-slate-800">${esc(b.name)}</td><td class="px-4 py-2.5 text-right text-slate-600">${money(b.deposit)}</td><td class="px-4 py-2.5 text-right text-slate-600">${money(b.paid)}</td><td class="px-4 py-2.5 text-right text-slate-600">${money(b.consumed)}</td><td class="px-4 py-2.5 text-right ${b.net>1?'text-emerald-600 font-bold':b.net<-1?'text-rose-600 font-bold':'text-slate-500'}">${b.net>1?'+':''}${money(b.net)}</td></tr>`).join('');
-}
-function renderMembers(){
- const c=$('memberListContainer');
- c.innerHTML=state.members.length?state.members.map((m,i)=>`<div class="bg-white p-3.5 rounded-xl border border-slate-200 card-shadow flex items-center justify-between"><div class="flex items-center gap-3"><div class="w-9 h-9 rounded-full ${COLORS[i%7]} text-white font-bold text-sm flex items-center justify-center">${esc(m.name.charAt(0).toUpperCase())}</div><div class="min-w-0"><span class="text-sm font-semibold text-slate-800">${esc(m.name)}</span> ${m.child?'<span class="text-[11px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">Trẻ em ×0,5</span>':''}${m.child&&!m.parent?'<p class="text-xs text-rose-600">Chưa chọn bố/mẹ</p>':''}${m.deposit?'<p class="text-xs text-teal-700">Đã đóng quỹ '+money(m.deposit)+'</p>':''}</div></div><div class="flex flex-wrap justify-end gap-0.5 shrink-0 max-w-[50%]"><button onclick="addDeposit('${m.id}')" class="text-xs text-teal-700">Đóng quỹ</button>${m.child?parentSelect(m)+'<button onclick="toggleChild(\''+m.id+'\')" class="text-xs text-slate-500">→ Người lớn</button>':''}<button onclick="removeMember('${m.id}')" class="text-xs text-slate-400">Xóa</button></div></div>`).join(''):'<p class="text-xs text-slate-400 col-span-2 text-center py-6 bg-white rounded-xl border border-slate-200">Chưa có thành viên nào.</p>';
-}
-function addMember(e){
- e.preventDefault();const i=$('newMemberName'),n=i.value.trim();if(!n)return;
- const kid=$('newMemberChild').checked,par=$('newMemberParent').value;if(kid&&!par){toast('Hãy chọn bố hoặc mẹ của bé.');return}
- state.members.push({id:'m_'+Date.now(),name:n,child:kid,parent:kid?par:'',deposit:toVnd($('newMemberDeposit').value)});i.value='';$('newMemberChild').checked=false;$('newMemberParent').style.display='none';$('newMemberDeposit').value='';save();renderAll();toast('Đã thêm thành viên '+n);
-}
-function removeMember(id){
- if(state.expenses.some(e=>e.payerId===id||(e.splits&&e.splits[id]>0))){toast('Không thể xóa thành viên đã có trong khoản chi!');return}
- if(state.members.some(k=>k.parent===id)){toast('Hãy xóa hoặc đổi bố/mẹ của các bé trước.');return}
- if(state.treasurerId===id)state.treasurerId='';delete state.settledMembers[id];
- state.members=state.members.filter(m=>m.id!==id);save();renderAll();toast('Đã xóa thành viên');
-}
-function exactShares(){
- const t=toVnd($('expAmount').value),kids=hasKids()&&$('kidsTick').checked,fixed={},auto=[];let fs=0;
- state.members.forEach(m=>{
-  if(m.child&&!kids)return;
-  const cb=document.querySelector('.participant-cb[value="'+m.id+'"]'),i=$('exact-input-'+m.id),raw=i?i.value.trim():'';
-  if(!cb||!cb.checked)return;
-  if(raw!==''){const v=toVnd(raw);fixed[m.id]=v;fs+=v}else auto.push(m.id)});
- const left=t-fs,tw=auto.reduce((s,i)=>s+wt(i),0),sh={};
- if(left>0&&tw)auto.forEach(i=>sh[i]=left*wt(i)/tw);
- return {t,fixed,auto,left,sh,fs};
-}
-function updateSplitSummary(){
- const el=$('splitSummary');if(!el)return;
- const r=exactShares(),t=r.t,s=r.fs,left=r.left,na=r.auto.length,ok=t>0&&(na?left>=-1:Math.abs(left)<=1);
- state.members.forEach(m=>{const i=$('exact-input-'+m.id);if(i)i.placeholder=r.sh[m.id]?(Math.round(r.sh[m.id])/K).toLocaleString('vi-VN',{maximumFractionDigits:3}):'0'});
- const row=(a,b,c)=>`<div class="flex justify-between ${c||''}"><span>${a}</span><b>${b}</b></div>`;
- el.className='rounded-xl px-3 py-2.5 mb-2 text-sm '+(ok?'bg-emerald-50 text-emerald-800':left<-1?'bg-rose-50 text-rose-700':'bg-amber-50 text-amber-800');
- el.innerHTML=row('Tổng khoản thanh toán',money(t))+(s?row('Đã nhập riêng',money(s)):'')+(left<-1?row('Vượt quá',money(-left),'font-semibold'):na&&left>1?row('Chia đều cho '+na+' người còn lại',money(left),'font-semibold'):ok?row('Đã khớp','✓','font-semibold'):row('Còn lại',money(left),'font-semibold'));
-}
-function toggleChild(id){const m=state.members.find(x=>x.id===id);if(m){m.child=!m.child;if(!m.child)m.parent='';save();renderAll()}}
-const isChild=id=>{const m=state.members.find(x=>x.id===id);return !!(m&&m.child)},hasKids=()=>state.members.some(m=>m.child),wt=id=>isChild(id)?0.5:1;
-function eqIds(){const k=hasKids()&&$('kidsTick').checked;return [...document.querySelectorAll('.participant-cb:checked')].map(c=>c.value).filter(i=>k||!isChild(i))}
-function applyKidVisibility(){
- const hk=hasKids(),on=hk&&$('kidsTick').checked;
- $('kidsRow').style.display=hk?'':'none';
- document.querySelectorAll('.prow').forEach(r=>{r.style.display=(r.dataset.child==='1'&&!on)?'none':''});
- recalculateSplitPreview();
-}
-function onAmt(id){
- const cb=document.querySelector('.participant-cb[value="'+id+'"]'),i=$('exact-input-'+id);
- if(cb&&i&&i.value.trim()!=='')cb.checked=true;
- recalculateSplitPreview();
-}
-function setQuickTitle(t){$('expTitle').value=t}
-function openExpenseModal(id=null){
- if(RO)return;
- if(!state.members.length){toast('Hãy thêm ít nhất 1 thành viên trước!');switchTab('members');return}
- const ex=id?state.expenses.find(x=>x.id===id):null,fi=fundInfo();
- $('expPayer').innerHTML=((fi.dep>0||(ex&&ex.payerId==='fund'))?'<option value="fund">Quỹ chung (còn '+esc(money(fi.bal))+')</option>':'')+state.members.filter(m=>!m.child||(ex&&m.id===ex.payerId)).map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('');
- $('editingExpenseId').value=id||'';$('splitValidationMsg').classList.add('hidden');$('expSplitMode').value='exact';
- if(ex){
-  $('modalTitle').textContent='Chỉnh sửa khoản chi';$('expTitle').value=ex.title;$('expAmount').value=ex.amount/K;$('expPayer').value=ex.payerId;
-  renderParticipants(ex.splits||{},ex.fixed||(ex.splitMode==='exact'?ex.splits:{}));
-  $('kidsTick').checked=Object.keys(ex.splits||{}).some(i=>isChild(i)&&ex.splits[i]>0);
- }else{
-  $('modalTitle').textContent='Thêm khoản chi mới';$('expTitle').value='';$('expAmount').value='';$('kidsTick').checked=false;
-  const d={};state.members.forEach(m=>d[m.id]=true);renderParticipants(d,{});
- }
- applyKidVisibility();$('expenseModal').classList.remove('hidden');$('expenseModal').classList.add('flex');
-}
-function closeExpenseModal(){$('expenseModal').classList.add('hidden');$('expenseModal').classList.remove('flex')}
-function renderParticipants(sp={},fx={}){
- $('participantsContainer').innerHTML=state.members.map(m=>`<div class="prow flex items-center justify-between gap-2" data-child="${m.child?1:0}"><label class="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer py-1 min-w-0"><input type="checkbox" class="participant-cb rounded text-teal-600" value="${m.id}" ${sp[m.id]>0||sp[m.id]===true?'checked':''} onchange="recalculateSplitPreview()" /><span class="truncate">${esc(m.name)}${m.child?' <em class="text-[11px] not-italic px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">trẻ em</em>':''}</span></label><div class="amt-wrap w-32 shrink-0"><input type="text" inputmode="decimal" autocomplete="off" id="exact-input-${m.id}" value="${fx[m.id]?Math.round(fx[m.id])/K:''}" placeholder="0" oninput="onAmt('${m.id}')" style="padding-right:38px!important" class="w-full text-right text-sm border border-slate-300 rounded px-2 py-1" /><span>.000</span></div></div>`).join('');
-}
-function selectAllParticipants(){document.querySelectorAll('.prow').forEach(r=>{if(r.style.display!=='none')r.querySelector('.participant-cb').checked=true});recalculateSplitPreview()}
-function toggleSplitMode(){applyKidVisibility()}
-function recalculateSplitPreview(){updateSplitSummary()}
-function saveExpense(ev){
- ev.preventDefault();
- const id=$('editingExpenseId').value,title=$('expTitle').value.trim(),amount=toVnd($('expAmount').value),payerId=$('expPayer').value,msg=$('splitValidationMsg'),splits={},fixed={};
- const bad=t=>{msg.textContent=t;msg.classList.remove('hidden')};
- if(!(amount>0)){bad('Nhập số tiền lớn hơn 0.');return}
- const r=exactShares();
- if(!r.auto.length&&!Object.keys(r.fixed).length){bad('Vui lòng chọn ít nhất 1 người tham gia khoản chi!');return}
- if(r.left<-1){bad(`Tổng đã nhập (${money(r.fs)}) vượt tổng hóa đơn (${money(amount)})!`);return}
- if(!r.auto.length&&Math.abs(r.left)>1){bad(`Tổng chia riêng (${money(r.fs)}) chưa khớp tổng hóa đơn (${money(amount)}). Hãy nhập thêm hoặc bỏ trống ô để chia đều phần còn lại.`);return}
- Object.keys(r.fixed).forEach(i=>{if(r.fixed[i]>0){splits[i]=r.fixed[i];fixed[i]=r.fixed[i]}});
- Object.keys(r.sh).forEach(i=>{if(r.sh[i]>0)splits[i]=r.sh[i]});
- const data={title,amount,payerId,splitMode:'exact',splits,fixed};
- if(id){const x=state.expenses.findIndex(e=>e.id===id);if(x>-1)state.expenses[x]={...state.expenses[x],...data};toast('Đã cập nhật khoản chi')}
- else{state.expenses.push({id:'e_'+Date.now(),...data,date:new Date().toLocaleDateString('vi-VN')});toast('Đã thêm khoản chi mới')}
- save();closeExpenseModal();renderAll();
-}
-function deleteExpense(id){state.expenses=state.expenses.filter(e=>e.id!==id);save();renderAll();toast('Đã xóa khoản chi')}
-function copySummaryToClipboard(){
- const total=state.expenses.reduce((s,e)=>s+Number(e.amount||0),0),bs=balances(),tn=state.treasurerId?mName(state.treasurerId):'Thủ quỹ chuyến đi';
- const pay=bs.filter(b=>b.net<-1).sort((a,b)=>a.net-b.net),rec=bs.filter(b=>b.net>1).sort((a,b)=>b.net-a.net);
- let t=`📊 CHIA TIỀN NHÓM: ${(state.tripName||'TOUR').toUpperCase()}\n💰 Tổng chi: ${money(total)} | Thủ quỹ: ${tn}\n\n🔴 CẦN ĐÓNG THÊM:\n`;
- t+=pay.length?pay.map(b=>`• ${b.name}: đóng thêm ${money(Math.abs(b.net))}\n`).join(''):'- Không có\n';
- t+='\n🟢 NHẬN LẠI TIỀN:\n';t+=rec.length?rec.map(b=>`• ${b.name}: nhận lại ${money(b.net)}\n`).join(''):'- Không có\n';
- try{navigator.clipboard.writeText(t).then(()=>toast('Đã sao chép kết quả để dán vào Zalo!'),()=>toast('Không sao chép được.'))}catch(e){toast('Không sao chép được.')}
-}
-let lastBlob=null;
-const fileName=()=>'chia-tien-'+((state.tripName||'tour').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'tour')+'.png';
-async function exportImage(){
- if(!state.expenses.length){toast('Chưa có khoản chi để xuất.');return}
- try{await document.fonts.load('600 14px "Be Vietnam Pro"');await document.fonts.load('400 14px "Be Vietnam Pro"')}catch(e){}
- const ms=state.members,bs=balances(),rawb=balancesRaw(),n=state.expenses.length,P=28,RH=36,S=2,F='"Be Vietnam Pro",sans-serif';
- const total=state.expenses.reduce((s,e)=>s+Number(e.amount||0),0),tn=state.treasurerId?mName(state.treasurerId):'Thủ quỹ chuyến đi';
- const c1=[['STT',50,'c'],['Ngày',100,'l'],['Nội dung',210,'l'],['Người trả',130,'l'],['Tổng tiền',130,'r']].concat(ms.map(m=>[m.name+(m.child?' (TE)':''),120,'r']));
- const c2=[['Thành viên',200,'l'],['Đã đóng quỹ',140,'r'],['Đã ứng',140,'r'],['Tiêu dùng',140,'r'],['Chênh lệch',140,'r'],['Ghi chú',260,'l']];
- const sw=c=>c.reduce((s,x)=>s+x[1],0),W=Math.max(sw(c1),sw(c2))+P*2,H=P+86+34+RH*(n+2)+30+34+RH*(bs.length+2)+24+P;
- const cv=document.createElement('canvas');cv.width=W*S;cv.height=H*S;
- const g=cv.getContext('2d');g.scale(S,S);g.fillStyle='#fff';g.fillRect(0,0,W,H);g.textBaseline='middle';
- const T=(t,x,y,a,f,col,mw)=>{g.font=f;g.fillStyle=col;g.textAlign=a;t=String(t);if(mw&&g.measureText(t).width>mw){while(t.length>1&&g.measureText(t+'…').width>mw)t=t.slice(0,-1);t+='…'}g.fillText(t,x,y)};
- const table=(y,cols,rows,totalRow)=>{
-  const all=[cols.map(c=>c[0])].concat(rows).concat(totalRow?[totalRow]:[]);
-  all.forEach((r,ri)=>{
-   const yy=y+ri*RH,head=ri===0,tot=!!totalRow&&ri===all.length-1;
-   g.fillStyle=head?'#0d9488':tot?'#e2e8f0':ri%2?'#fff':'#f8fafc';g.fillRect(P,yy,sw(cols),RH);
-   let x=P;
-   r.forEach((cell,ci)=>{
-    const w=cols[ci][1],a=cols[ci][2],arr=Array.isArray(cell),t=arr?cell[0]:cell,col=head?'#fff':arr?cell[1]:'#0f172a';
-    g.strokeStyle='#cbd5e1';g.lineWidth=1;g.strokeRect(x+.5,yy+.5,w,RH);
-    T(t,a==='l'?x+10:a==='r'?x+w-10:x+w/2,yy+RH/2,a==='l'?'left':a==='r'?'right':'center',(head||tot||arr?'600 ':'400 ')+'14px '+F,col,w-20);
-    x+=w;
-   });
-  });
-  return y+all.length*RH;
- };
- T(state.tripName||'Chia tiền nhóm',P,P+14,'left','700 24px '+F,'#0f172a',W-P*2);
- T('Xuất ngày '+new Date().toLocaleDateString('vi-VN')+' • '+ms.length+' thành viên • Tổng chi '+money(total)+' • Trung bình '+money(ms.length?total/ms.length:0)+'/người • Thủ quỹ: '+tn+(fundInfo().dep?' • Quỹ chung còn '+money(fundInfo().bal):''),P,P+48,'left','400 13px '+F,'#64748b',W-P*2);
- let y=P+86;
- T('1. Chi tiết các khoản chi (số tiền mỗi người phải chịu)',P,y+12,'left','600 16px '+F,'#0d9488');
- y=table(y+34,c1,state.expenses.map((e,i)=>[String(i+1),e.date||'',e.title,mName(e.payerId),money(e.amount)].concat(ms.map(m=>e.splits&&e.splits[m.id]>0?money(e.splits[m.id]):'–'))),['','','TỔNG CỘNG','',money(total)].concat(rawb.map(b=>money(b.consumed))));
- y+=30;
- T('2. Đóng quỹ và kết quả chốt sổ',P,y+12,'left','600 16px '+F,'#0d9488');
- table(y+34,c2,bs.map(b=>{
-  const d=state.settledMembers[b.id]?' (đã xong)':'',me=b.id===state.treasurerId;let note='Đã cân bằng';
-  if(b.net<-1)note=(me?'Tự bù trừ vào quỹ':'Đóng thêm cho '+tn)+d;else if(b.net>1)note=(me?'Giữ lại từ quỹ':'Nhận lại từ '+tn)+d;
-  return [b.name+(b.child?' (TE)':''),fundInfo().dep?(b.deposit?money(b.deposit):'Chưa đóng'):money(b.deposit),money(b.paid),money(b.consumed),[(b.net>1?'+':'')+money(b.net),b.net>1?'#059669':b.net<-1?'#e11d48':'#64748b'],note];
- }),['TỔNG CỘNG',money(fundInfo().dep),money(bs.reduce((a,b)=>a+b.paid,0)),money(bs.reduce((a,b)=>a+b.consumed,0)),money(bs.reduce((a,b)=>a+b.net,0)),fundInfo().dep||fundInfo().spent?'Quỹ chung còn '+money(fundInfo().bal):'']);
- T('Tạo bằng Chia Tiền Nhóm',P,H-P+6,'left','400 12px '+F,'#94a3b8');
- const i=$('exportImg');i.src=cv.toDataURL('image/png');i.style.width='100%';i.dataset.w=W;
- cv.toBlob(b=>{lastBlob=b},'image/png');
- $('imgModal').classList.remove('hidden');$('imgModal').classList.add('flex');
-}
-function closeImgModal(){$('imgModal').classList.add('hidden');$('imgModal').classList.remove('flex')}
-function toggleImgZoom(){const i=$('exportImg');i.style.width=i.style.width==='100%'?i.dataset.w+'px':'100%'}
-function downloadImg(){const a=document.createElement('a');a.href=$('exportImg').src;a.download=fileName();a.click()}
-function shareImg(){
- try{
-  const f=new File([lastBlob],fileName(),{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:state.tripName||'Chia tiền nhóm'}).catch(()=>{});return}
- }catch(e){}
- toast('Máy không hỗ trợ chia sẻ. Hãy nhấn giữ ảnh để lưu.');
-}
-function importData(e){
- const f=e.target.files[0];if(!f)return;const r=new FileReader();
- r.onload=ev=>{try{
-  const d=JSON.parse(ev.target.result);
-  if(Array.isArray(d.members)&&Array.isArray(d.expenses)){state={...empty(),...d};save();$('tripNameInput').value=state.tripName||'';$('onboardingScreen').classList.add('hidden');renderAll();toast('Đã nhập dữ liệu thành công!')}
-  else toast('Tệp JSON không hợp lệ!');
- }catch(err){toast('Tệp JSON không hợp lệ!')}};
- r.readAsText(f);
-}
-function resetAllData(){
- if(!window.__ra){window.__ra=1;toast('Bấm “Xóa toàn bộ” thêm lần nữa để xác nhận.');setTimeout(()=>{window.__ra=0},4000);return}window.__ra=0;
- try{localStorage.removeItem(KEY)}catch(e){}
- state=empty();draft=[];$('tripNameInput').value='';checkOnboarding();renderAll();toast('Đã xóa dữ liệu cũ');
-}
-init();
-</script>
-</body>
-</html>
+    <section id="view-data" class="hidden space-y-4">
+      <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-800">Lưu trữ & Chia sẻ dữ liệu</h2>
+          <p class="text-xs text-slate-500 mt-1">Dữ liệu tự động lưu trên trình duyệt của bạn.</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <button onclick="exportData()" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium px-4 py-2 rounded-lg transition
