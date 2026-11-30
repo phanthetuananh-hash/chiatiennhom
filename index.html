@@ -1,0 +1,52 @@
+<p class="text-xs text-slate-500 mt-0.5">Người thiếu nộp tiền cho thủ quỹ; thủ quỹ hoàn trả lại cho người đã ứng dư.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="treasurerSelect" class="text-xs font-medium text-slate-600">Thủ quỹ:</label>
+          <select id="treasurerSelect" onchange="updateTreasurer(this.value)" class="text-sm font-medium bg-teal-50 border border-teal-200 text-teal-800 rounded-lg px-3 py-1.5 focus:outline-none">
+            <option value="">Thủ quỹ chuyến đi</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Reconciliation Bar -->
+      <div class="bg-slate-900 text-white p-4 rounded-xl flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p class="text-xs text-slate-400">Tổng cần thu thêm vào quỹ</p>
+          <p id="totalCollectAmount" class="text-lg font-bold text-rose-400">0 ₫</p>
+        </div>
+        <div class="text-xs text-slate-400 hidden sm:block">⇄ Đối soát cân bằng quỹ ⇄</div>
+        <div class="sm:text-right">
+          <p class="text-xs text-slate-400">Tổng cần hoàn trả cho người ứng dư</p>
+          <p id="totalRefundAmount" class="text-lg font-bold text-emerald-400">0 ₫</p>
+        </div>
+      </div>
+
+      <!-- Two Columns: Need to Pay vs Receive Back -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Need to Contribute More -->
+        <div class="bg-white p-4 rounded-xl border border-rose-200/80 card-shadow space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <h3 class="text-sm font-bold text-rose-700 flex items-center gap-1.5">
+              <span>↓ Cần đóng thêm cho thủ quỹ</span>
+            </h3>
+            <span id="collectProgressText" class="text-xs font-medium text-slate-500">Đã thu 0%</span>
+          </div>
+          <div id="needToPayList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Receive Refund -->
+        <div class="bg-white p-4 rounded-xl border border-emerald-200/80 card-shadow space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <h3 class="text-sm font-bold text-emerald-700 flex items-center gap-1.5">
+              <span>↑ Được thủ quỹ hoàn lại tiền</span>
+            </h3>
+            <span id="refundProgressText" class="text-xs font-medium text-slate-500">Đã hoàn 0%</span>
+          </div>
+          <div id="receiveBackList" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Member Breakdown Table -->
+      <div class="bg-white rounded-xl border border-slate-200 card-shadow overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-800">Chi tiết đã ứng & tiêu dùng từng người</h3>
