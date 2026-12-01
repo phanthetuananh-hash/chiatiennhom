@@ -1152,7 +1152,13 @@ function resetAllData() {
   toast('Đã xóa dữ liệu cũ');
 }
 /* ===== Chia sẻ trực tiếp bằng Firebase Realtime Database ===== */
-const FB_DEFAULT_CONFIG = null; // có thể dán cấu hình cố định: { apiKey:"...", authDomain:"...", databaseURL:"...", projectId:"...", appId:"..." }
+const FB_DEFAULT_CONFIG = {
+  apiKey: "AIzaSyBt8IZzkJu0rM52RxrfMT78y0EgTXQcj9A",
+  authDomain: "chiatiennhom-35a82.firebaseapp.com",
+  databaseURL: "https://chiatiennhom-35a82-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "chiatiennhom-35a82",
+  appId: "1:408001691258:web:9d0b615cbd66f58dba05c3"
+}; // có thể dán cấu hình cố định: { apiKey:"...", authDomain:"...", databaseURL:"...", projectId:"...", appId:"..." }
 const FB_CFG_KEY = 'chia_tien_fb_cfg', FB_TRIP_KEY = 'chia_tien_fb_trip';
 let fbApp = null, fbDb = null, fbTimer = null, fbTripId = '';
 
