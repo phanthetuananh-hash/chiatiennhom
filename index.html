@@ -18,6 +18,9 @@ window.addEventListener("error", function(e) {
 }, true);
 </script>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style id="css">
 html{-webkit-text-size-adjust:100%}
@@ -126,6 +129,7 @@ body{font-family:'Be Vietnam Pro',system-ui,-apple-system,sans-serif;background:
   <div>
    <p class="text-sm font-bold text-teal-900">Chế độ chỉ xem bảng thu chi thực tế</p>
    <p class="text-xs text-teal-700 mt-0.5">Bạn có thể xem toàn bộ danh sách khoản chi, kết quả chốt sổ hoặc mở ảnh bảng tính Excel.</p>
+   <p id="liveStamp" class="text-xs text-emerald-700 mt-0.5 font-semibold"></p>
   </div>
   <button onclick="exportImage()" class="bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-lg shadow-sm">Mở ảnh bảng Excel</button>
  </div>
@@ -200,9 +204,31 @@ body{font-family:'Be Vietnam Pro',system-ui,-apple-system,sans-serif;background:
  </section>
 
  <section id="view-data" class="hidden space-y-4">
+  <div class="bg-white p-5 rounded-xl border border-emerald-300 card-shadow space-y-3">
+   <div class="flex items-center justify-between gap-2">
+    <h2 class="text-base font-bold text-slate-800">Link xem trực tiếp (thời gian thực)</h2>
+    <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Chỉ xem</span>
+   </div>
+   <p class="text-xs text-slate-500 leading-relaxed">Người có link thấy khoản chi, quỹ chung và chốt sổ <b>cập nhật ngay khi bạn nhập</b>, không cần gửi lại link và không sửa được dữ liệu.</p>
+   <div id="fbSetup" class="space-y-2">
+    <p class="text-xs text-slate-600 leading-relaxed">Cần cấu hình Firebase một lần (miễn phí). Làm theo hướng dẫn mình đã gửi, rồi dán đoạn <b>firebaseConfig</b> và <b>địa chỉ Realtime Database</b> vào ô dưới.</p>
+    <textarea id="fbCfgInput" rows="6" style="font-size:16px" placeholder="Dán firebaseConfig và địa chỉ Realtime Database vào đây..." class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono"></textarea>
+    <button type="button" onclick="fbSaveConfig()" class="bg-slate-800 text-white text-sm font-semibold px-4 py-3 rounded-lg">Lưu cấu hình</button>
+   </div>
+   <div id="fbLive" class="hidden space-y-2">
+    <p id="fbStatus" class="text-xs text-slate-600"></p>
+    <input id="liveLinkInput" type="text" readonly placeholder="Bấm “Bật chia sẻ trực tiếp” để tạo link..." class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg px-3 py-2.5 text-slate-600 select-all focus:outline-none">
+    <div class="flex flex-wrap gap-2">
+     <button id="fbStartBtn" type="button" onclick="fbStartShare()" class="bg-emerald-600 text-white text-sm font-semibold px-4 py-3 rounded-lg">Bật chia sẻ trực tiếp</button>
+     <button id="fbCopyBtn" type="button" onclick="fbCopy()" class="hidden bg-teal-600 text-white text-sm font-semibold px-4 py-3 rounded-lg">Sao chép link</button>
+     <button id="fbStopBtn" type="button" onclick="fbStopShare()" class="hidden bg-rose-50 text-rose-700 border border-rose-200 text-sm font-medium px-4 py-3 rounded-lg">Tắt chia sẻ</button>
+     <button id="fbResetCfgBtn" type="button" onclick="fbResetConfig()" class="text-xs text-slate-500 px-2 py-3">Đổi cấu hình</button>
+    </div>
+   </div>
+  </div>
   <div class="bg-white p-5 rounded-xl border border-teal-200 card-shadow space-y-3">
    <div class="flex items-center justify-between gap-2">
-    <h2 class="text-base font-bold text-slate-800">Link xem ảnh bảng thu chi (Chỉ xem)</h2>
+    <h2 class="text-base font-bold text-slate-800">Link bản chụp (không tự cập nhật)</h2>
     <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">Không thể chỉnh sửa</span>
    </div>
    <p class="text-xs text-slate-500 leading-relaxed">Tạo đường link riêng chứa toàn bộ số liệu hiện tại để gửi cho thành viên trong nhóm. Người mở link sẽ thấy ngay <b>ảnh bảng Excel thu chi thực tế</b> và chi tiết chốt sổ, nhưng <b>không thể thêm, xóa hay sửa</b> dữ liệu của bạn.</p>
@@ -401,8 +427,9 @@ function generatePublicViewLink() {
 }
 
 function init() {
-  const isHashView = loadFromHash();
-  if (!isHashView) {
+  const live = loadLiveFromHash();
+  const isHashView = live ? false : loadFromHash();
+  if (!isHashView && !live) {
     try {
       const s = localStorage.getItem(KEY);
       if (s) state = { ...empty(), ...JSON.parse(s) };
@@ -417,12 +444,17 @@ function init() {
   $('tripNameInput').addEventListener('input', e => { if (RO) return; state.tripName = e.target.value; save(); });
   $('depInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); confirmDeposit(); } });
 
-  if (isHashView) {
+  if (live) {
+    renderAll();
+    enableLiveReadOnly();
+    fbStartViewer(live);
+  } else if (isHashView) {
     renderAll();
     enableReadOnlyMode();
   } else {
     checkOnboarding();
     renderAll();
+    fbBoot();
   }
 }
 function checkOnboarding() {
@@ -546,6 +578,7 @@ function save() {
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
   } catch (e) {}
+  fbScheduleSync();
 }
 
 // Tính phần tiền chi từ Quỹ chung của một khoản chi (tương thích dữ liệu cũ lẫn mới)
@@ -1118,6 +1151,196 @@ function resetAllData() {
   renderAll();
   toast('Đã xóa dữ liệu cũ');
 }
+/* ===== Chia sẻ trực tiếp bằng Firebase Realtime Database ===== */
+const FB_DEFAULT_CONFIG = null; // có thể dán cấu hình cố định: { apiKey:"...", authDomain:"...", databaseURL:"...", projectId:"...", appId:"..." }
+const FB_CFG_KEY = 'chia_tien_fb_cfg', FB_TRIP_KEY = 'chia_tien_fb_trip';
+let fbApp = null, fbDb = null, fbTimer = null, fbTripId = '';
+
+function fbGetConfig() {
+  if (FB_DEFAULT_CONFIG) return FB_DEFAULT_CONFIG;
+  try {
+    const c = JSON.parse(localStorage.getItem(FB_CFG_KEY) || 'null');
+    return c && c.apiKey && c.databaseURL ? c : null;
+  } catch (e) { return null; }
+}
+function fbMinCfg(c) {
+  const o = {};
+  ['apiKey', 'authDomain', 'databaseURL', 'projectId', 'appId'].forEach(k => { if (c[k]) o[k] = c[k]; });
+  return o;
+}
+function b64uEnc(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function b64uDec(str) {
+  let b = String(str).replace(/-/g, '+').replace(/_/g, '/');
+  while (b.length % 4) b += '=';
+  const bin = atob(b), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function fbParseConfig(text) {
+  const out = {};
+  ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'].forEach(k => {
+    const m = text.match(new RegExp(k + '\\s*["\']?\\s*:\\s*["\']([^"\']+)["\']'));
+    if (m) out[k] = m[1];
+  });
+  const u = text.match(/https:\/\/[a-z0-9.\-]+\.(?:firebaseio\.com|firebasedatabase\.app)/i);
+  if (u) out.databaseURL = u[0];
+  return out;
+}
+function fbSaveConfig() {
+  const cfg = fbParseConfig($('fbCfgInput').value || '');
+  if (!cfg.apiKey || !cfg.projectId) { toast('Chưa đọc được cấu hình. Hãy dán đủ đoạn firebaseConfig.'); return; }
+  if (!cfg.databaseURL) { toast('Thiếu địa chỉ Realtime Database (dạng https://...firebasedatabase.app).'); return; }
+  try { localStorage.setItem(FB_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+  toast('Đã lưu cấu hình Firebase.');
+  fbRender();
+}
+function fbResetConfig() {
+  try { localStorage.removeItem(FB_CFG_KEY); } catch (e) {}
+  fbRender();
+}
+function fbInit(cfg) {
+  if (!window.firebase) return false;
+  try {
+    if (!fbApp) {
+      fbApp = firebase.apps && firebase.apps.length ? firebase.app() : firebase.initializeApp(cfg);
+      fbDb = firebase.database();
+    }
+    return true;
+  } catch (e) { console.error(e); return false; }
+}
+function fbStatus(msg, kind) {
+  const el = $('fbStatus');
+  if (!el) return;
+  el.textContent = msg;
+  el.className = 'text-xs ' + (kind === 'ok' ? 'text-emerald-700' : kind === 'err' ? 'text-rose-600' : 'text-slate-600');
+}
+function fbErr(e) {
+  const code = (e && (e.code || '')) + '', msg = (e && e.message) || String(e);
+  let hint = msg;
+  if (code.indexOf('operation-not-allowed') > -1 || code.indexOf('admin-restricted') > -1) hint = 'Chưa bật đăng nhập Ẩn danh (Anonymous) trong Authentication.';
+  else if (code.indexOf('unauthorized-domain') > -1) hint = 'Hãy thêm tên miền github.io vào Authentication > Settings > Authorized domains.';
+  else if (/PERMISSION_DENIED/i.test(code + msg)) hint = 'Không có quyền ghi. Kiểm tra Rules hoặc bấm Tắt chia sẻ rồi Bật lại để tạo link mới.';
+  else if (code.indexOf('api-key') > -1) hint = 'API key không đúng. Kiểm tra lại cấu hình.';
+  fbStatus('Lỗi: ' + hint, 'err');
+}
+function fbLink() {
+  const cfg = fbGetConfig();
+  return location.href.split('#')[0] + '#live=' + fbTripId + '&c=' + b64uEnc(JSON.stringify(fbMinCfg(cfg)));
+}
+function fbRender() {
+  if (!$('fbSetup')) return;
+  const cfg = fbGetConfig(), sharing = !!fbTripId && !!cfg;
+  $('fbSetup').classList.toggle('hidden', !!cfg);
+  $('fbLive').classList.toggle('hidden', !cfg);
+  $('fbStartBtn').classList.toggle('hidden', sharing);
+  $('fbCopyBtn').classList.toggle('hidden', !sharing);
+  $('fbStopBtn').classList.toggle('hidden', !sharing);
+  $('fbResetCfgBtn').classList.toggle('hidden', sharing);
+  $('liveLinkInput').value = sharing ? fbLink() : '';
+}
+async function fbPush() {
+  if (!fbTripId || !fbDb || RO) return;
+  const u = firebase.auth().currentUser;
+  if (!u) return;
+  await fbDb.ref('trips/' + fbTripId).set({
+    owner: u.uid,
+    data: JSON.stringify(packState(state)),
+    updatedAt: firebase.database.ServerValue.TIMESTAMP
+  });
+}
+function fbScheduleSync() {
+  if (RO || !fbTripId || !fbDb) return;
+  clearTimeout(fbTimer);
+  fbTimer = setTimeout(() => {
+    fbPush().then(() => fbStatus('Đã đồng bộ lúc ' + new Date().toLocaleTimeString('vi-VN') + ' ✓', 'ok')).catch(fbErr);
+  }, 600);
+}
+function fbBoot() {
+  try { fbTripId = localStorage.getItem(FB_TRIP_KEY) || ''; } catch (e) { fbTripId = ''; }
+  fbRender();
+  const cfg = fbGetConfig();
+  if (!cfg || !fbTripId) return;
+  if (!fbInit(cfg)) { fbStatus('Không tải được Firebase. Kiểm tra kết nối mạng.', 'err'); return; }
+  fbStatus('Đang kết nối...', '');
+  firebase.auth().onAuthStateChanged(u => {
+    if (u) fbPush().then(() => fbStatus('Đang đồng bộ trực tiếp ✓', 'ok')).catch(fbErr);
+    else firebase.auth().signInAnonymously().catch(fbErr);
+  });
+}
+async function fbStartShare() {
+  const cfg = fbGetConfig();
+  if (!cfg) { toast('Hãy dán cấu hình Firebase trước.'); return; }
+  if (!state.members.length) { toast('Hãy thêm thành viên trước khi chia sẻ.'); return; }
+  if (!fbInit(cfg)) { fbStatus('Không tải được Firebase. Kiểm tra kết nối mạng.', 'err'); return; }
+  fbStatus('Đang kết nối...', '');
+  try {
+    if (!firebase.auth().currentUser) await firebase.auth().signInAnonymously();
+    if (!fbTripId) {
+      fbTripId = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
+    }
+    await fbPush();
+    try { localStorage.setItem(FB_TRIP_KEY, fbTripId); } catch (e) {}
+    fbRender();
+    fbStatus('Đang đồng bộ trực tiếp ✓', 'ok');
+    fbCopy();
+  } catch (e) {
+    if (!localStorage.getItem(FB_TRIP_KEY)) fbTripId = '';
+    fbErr(e);
+  }
+}
+async function fbStopShare() {
+  if (!fbTripId) return;
+  try { if (fbDb) await fbDb.ref('trips/' + fbTripId).remove(); } catch (e) {}
+  try { localStorage.removeItem(FB_TRIP_KEY); } catch (e) {}
+  fbTripId = '';
+  fbRender();
+  fbStatus('Đã tắt chia sẻ. Link cũ không còn xem được.', '');
+}
+function fbCopy() {
+  const url = fbLink();
+  try {
+    navigator.clipboard.writeText(url).then(() => toast('Đã sao chép link xem trực tiếp!'), () => toast('Hãy chọn và sao chép link trong ô.'));
+  } catch (e) { toast('Hãy chọn và sao chép link trong ô.'); }
+}
+function loadLiveFromHash() {
+  const h = location.hash || '';
+  if (!h.startsWith('#live=')) return null;
+  const o = {};
+  h.slice(1).split('&').forEach(p => { const i = p.indexOf('='); if (i > 0) o[p.slice(0, i)] = p.slice(i + 1); });
+  if (!o.live || !o.c) return null;
+  try { return { id: o.live, cfg: JSON.parse(b64uDec(o.c)) }; } catch (e) { return null; }
+}
+function enableLiveReadOnly() {
+  RO = true;
+  document.body.classList.add('ro');
+  $('onboardingScreen').classList.add('hidden');
+  $('tripNameInput').readOnly = true;
+  $('roBanner').classList.remove('hidden');
+  $('roViewSheetBtn').classList.remove('hidden');
+  switchTab('expenses');
+}
+function fbStartViewer(live) {
+  const stamp = $('liveStamp');
+  stamp.textContent = 'Đang kết nối trực tiếp...';
+  if (!fbInit(live.cfg)) { stamp.textContent = 'Không tải được Firebase. Kiểm tra mạng rồi tải lại trang.'; return; }
+  fbDb.ref('trips/' + live.id).on('value', snap => {
+    const v = snap.val();
+    if (!v || !v.data) { stamp.textContent = 'Chủ nhóm đã tắt chia sẻ hoặc link không đúng.'; return; }
+    let st = null;
+    try { st = unpackState(JSON.parse(v.data)); } catch (e) {}
+    if (!st) { stamp.textContent = 'Không đọc được dữ liệu.'; return; }
+    state = st;
+    $('tripNameInput').value = state.tripName || '';
+    renderAll();
+    stamp.textContent = '● Trực tiếp • cập nhật ' + new Date().toLocaleTimeString('vi-VN');
+  }, err => { stamp.textContent = 'Không đọc được dữ liệu: ' + ((err && err.message) || err); });
+}
+
 init();
 </script>
 </body>
