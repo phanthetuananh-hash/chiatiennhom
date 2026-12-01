@@ -240,11 +240,22 @@ body{font-family:'Be Vietnam Pro',system-ui,-apple-system,sans-serif;background:
    </div>
    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
     <div><label class="block text-xs font-medium text-slate-700 mb-1">Nội dung chi *</label><input id="expTitle" type="text" required placeholder="VD: Ăn trưa, vé xe..." class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-teal-600"></div>
-    <div><label class="block text-xs font-medium text-slate-700 mb-1">Số tiền (nghìn đồng) *</label><div class="amt-wrap"><input id="expAmount" type="text" inputmode="decimal" autocomplete="off" required placeholder="0" oninput="recalculateSplitPreview()" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-teal-600"><span>.000 ₫</span></div></div>
+    <div><label class="block text-xs font-medium text-slate-700 mb-1">Số tiền (nghìn đồng) *</label><div class="amt-wrap"><input id="expAmount" type="text" inputmode="decimal" autocomplete="off" required placeholder="0" oninput="onAmountOrPayerChange()" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:border-teal-600"><span>.000 ₫</span></div></div>
    </div>
    <div>
     <label class="block text-xs font-medium text-slate-700 mb-1">Người đứng ra trả tiền *</label>
-    <select id="expPayer" required class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white"></select>
+    <select id="expPayer" required onchange="onAmountOrPayerChange()" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white"></select>
+   </div>
+   <div id="fundShortfallBox" class="hidden rounded-xl bg-amber-50 border border-amber-300 p-3.5 space-y-2.5">
+    <div class="flex items-start justify-between gap-2 text-xs text-amber-900">
+     <span>Số dư quỹ chung khả dụng: <b id="fundAvailText">0 ₫</b></span>
+     <span>Thiếu: <b id="fundShortfallText" class="text-rose-700">0 ₫</b></span>
+    </div>
+    <div>
+     <label for="expShortfallPayer" class="block text-xs font-semibold text-amber-950 mb-1">Người trả bù phần tiền thiếu (<span id="fundShortfallAmtLabel">0 ₫</span>) *</label>
+     <select id="expShortfallPayer" class="w-full text-sm border border-amber-300 rounded-lg px-3 py-2 bg-white text-slate-800"></select>
+    </div>
+    <p class="text-[11px] text-amber-800 leading-relaxed">Quỹ chung sẽ chi tối đa phần số dư hiện có, phần thiếu còn lại được tính là khoản đã ứng của người được chọn ở trên.</p>
    </div>
    <div>
     <div class="flex items-center justify-between mb-1.5"><label class="text-xs font-medium text-slate-700">Chia cho những ai?</label><button type="button" onclick="selectAllParticipants()" class="text-xs text-teal-600 font-medium py-2">Chọn tất cả</button></div>
@@ -286,7 +297,17 @@ function packState(st) {
     t: st.tripName || '',
     r: st.treasurerId || '',
     m: st.members.map(x => [x.id, x.name, x.child ? 1 : 0, x.parent || '', Number(x.deposit || 0)]),
-    e: st.expenses.map(x => [x.id, x.title, Number(x.amount || 0), x.payerId, x.splits || {}, x.fixed || {}, x.date || '']),
+    e: st.expenses.map(x => [
+      x.id,
+      x.title,
+      Number(x.amount || 0),
+      x.payerId,
+      x.splits || {},
+      x.fixed || {},
+      x.date || '',
+      Number(x.fundAmount || 0),
+      x.shortfallPayerId || ''
+    ]),
     s: st.settledMembers || {}
   };
 }
@@ -298,7 +319,18 @@ function unpackState(p) {
       currency: 'VND',
       treasurerId: p.r || '',
       members: p.m.map(x => ({ id: x[0], name: x[1], child: !!x[2], parent: x[3] || '', deposit: Number(x[4] || 0) })),
-      expenses: p.e.map(x => ({ id: x[0], title: x[1], amount: Number(x[2] || 0), payerId: x[3], splitMode: 'exact', splits: x[4] || {}, fixed: x[5] || {}, date: x[6] || '' })),
+      expenses: p.e.map(x => ({
+        id: x[0],
+        title: x[1],
+        amount: Number(x[2] || 0),
+        payerId: x[3],
+        splitMode: 'exact',
+        splits: x[4] || {},
+        fixed: x[5] || {},
+        date: x[6] || '',
+        fundAmount: Number(x[7] || 0),
+        shortfallPayerId: x[8] || ''
+      })),
       settledMembers: p.s || {}
     };
   }
@@ -515,10 +547,26 @@ function save() {
     localStorage.setItem(KEY, JSON.stringify(state));
   } catch (e) {}
 }
-function fundInfo() {
+
+// Tính phần tiền chi từ Quỹ chung của một khoản chi (tương thích dữ liệu cũ lẫn mới)
+function expenseFundPortion(e) {
+  if (e.payerId !== 'fund') return 0;
+  if (typeof e.fundAmount === 'number' && !isNaN(e.fundAmount) && (e.fundAmount > 0 || e.shortfallPayerId)) {
+    return Math.min(Number(e.amount || 0), Math.max(0, Number(e.fundAmount)));
+  }
+  return Number(e.amount || 0);
+}
+function expenseShortfall(e) {
+  if (e.payerId !== 'fund') return 0;
+  return Math.max(0, Number(e.amount || 0) - expenseFundPortion(e));
+}
+
+function fundInfo(excludeExpenseId = null) {
   const dep = state.members.reduce((s, m) => s + Number(m.deposit || 0), 0);
-  const spent = state.expenses.filter(e => e.payerId === 'fund').reduce((s, e) => s + Number(e.amount || 0), 0);
-  return { dep, spent, bal: dep - spent };
+  const spent = state.expenses
+    .filter(e => e.payerId === 'fund' && e.id !== excludeExpenseId)
+    .reduce((s, e) => s + expenseFundPortion(e), 0);
+  return { dep, spent, bal: Math.max(0, dep - spent), rawBal: dep - spent };
 }
 function renderFund() {
   const f = fundInfo(), el = $('fundCard');
@@ -528,7 +576,7 @@ function renderFund() {
     el.innerHTML = '';
     return;
   }
-  el.innerHTML = `<div class="rounded-2xl p-5 sm:p-6 text-white card-shadow ${f.bal < 0 ? 'bg-gradient-to-r from-rose-700 to-rose-600' : 'bg-gradient-to-r from-teal-700 to-emerald-600'}"><div class="flex flex-wrap items-center justify-between gap-3"><div><p class="text-xs sm:text-sm font-semibold uppercase tracking-wider opacity-90">Quỹ chung • Số dư thực tế</p><p class="text-3xl sm:text-4xl font-bold mt-1 tracking-tight">${money(f.bal)}</p></div><div class="text-xs sm:text-sm space-y-1 bg-black/15 px-3.5 py-2.5 rounded-xl"><p>Đã đóng quỹ: <b class="font-semibold">${money(f.dep)}</b></p><p>Đã chi từ quỹ: <b class="font-semibold">${money(f.spent)}</b></p></div></div></div>`;
+  el.innerHTML = `<div class="rounded-2xl p-5 sm:p-6 text-white card-shadow bg-gradient-to-r from-teal-700 to-emerald-600"><div class="flex flex-wrap items-center justify-between gap-3"><div><p class="text-xs sm:text-sm font-semibold uppercase tracking-wider opacity-90">Quỹ chung • Số dư thực tế</p><p class="text-3xl sm:text-4xl font-bold mt-1 tracking-tight">${money(f.bal)}</p></div><div class="text-xs sm:text-sm space-y-1 bg-black/15 px-3.5 py-2.5 rounded-xl"><p>Đã đóng quỹ: <b class="font-semibold">${money(f.dep)}</b></p><p>Đã chi từ quỹ: <b class="font-semibold">${money(f.spent)}</b></p></div></div></div>`;
 }
 let depId = null;
 function addDeposit(id) {
@@ -590,6 +638,15 @@ const mName = id => {
   const m = state.members.find(x => x.id === id);
   return m ? m.name : 'Thành viên đã xóa';
 };
+function payerDisplayLabel(e) {
+  if (e.payerId !== 'fund') return esc(mName(e.payerId));
+  const fp = expenseFundPortion(e);
+  const sf = expenseShortfall(e);
+  if (sf > 0 && e.shortfallPayerId) {
+    return `Quỹ chung (${money(fp)}) + ${esc(mName(e.shortfallPayerId))} bù (${money(sf)})`;
+  }
+  return 'Quỹ chung';
+}
 function renderAll() {
   renderFund();
   renderSummary();
@@ -616,7 +673,7 @@ function updateDropdowns() {
 }
 function renderExpenses() {
   const f = $('filterPayerSelect').value;
-  const list = f === 'all' ? state.expenses : state.expenses.filter(e => e.payerId === f);
+  const list = f === 'all' ? state.expenses : state.expenses.filter(e => e.payerId === f || e.shortfallPayerId === f);
   const c = $('expenseListContainer');
   if (!list.length) {
     c.innerHTML = '<div class="bg-white border border-dashed border-slate-300 rounded-xl p-8 text-center"><p class="text-sm text-slate-500">Chưa có khoản chi nào được ghi nhận.</p></div>';
@@ -625,7 +682,7 @@ function renderExpenses() {
   c.innerHTML = list.slice().reverse().map(e => {
     const ids = Object.keys(e.splits || {}).filter(i => e.splits[i] > 0);
     const names = ids.length === state.members.length && ids.length ? 'Tất cả thành viên' : ids.map(mName).map(esc).join(', ');
-    return `<div class="bg-white p-4 rounded-xl border border-slate-200/90 card-shadow flex items-center justify-between gap-3"><div class="min-w-0 flex-1"><div class="flex items-center gap-2"><h4 class="text-sm font-bold text-slate-900 truncate">${esc(e.title)}</h4><span class="text-[11px] text-slate-400">${esc(e.date || '')}</span></div><p class="text-xs text-slate-600 mt-1"><span class="font-semibold text-teal-700">${esc(mName(e.payerId))}</span> đã trả • Chia cho: <span class="text-slate-500">${names}</span></p></div><div class="text-right shrink-0"><p class="text-sm sm:text-base font-bold text-slate-900">${money(e.amount)}</p><div class="flex items-center justify-end gap-1 mt-1"><button onclick="openExpenseModal('${e.id}')" class="text-xs text-slate-500 hover:text-teal-700">Sửa</button><button onclick="deleteExpense('${e.id}')" class="text-xs text-rose-500 hover:text-rose-700">Xóa</button></div></div></div>`;
+    return `<div class="bg-white p-4 rounded-xl border border-slate-200/90 card-shadow flex items-center justify-between gap-3"><div class="min-w-0 flex-1"><div class="flex items-center gap-2"><h4 class="text-sm font-bold text-slate-900 truncate">${esc(e.title)}</h4><span class="text-[11px] text-slate-400">${esc(e.date || '')}</span></div><p class="text-xs text-slate-600 mt-1"><span class="font-semibold text-teal-700">${payerDisplayLabel(e)}</span> đã trả • Chia cho: <span class="text-slate-500">${names}</span></p></div><div class="text-right shrink-0"><p class="text-sm sm:text-base font-bold text-slate-900">${money(e.amount)}</p><div class="flex items-center justify-end gap-1 mt-1"><button onclick="openExpenseModal('${e.id}')" class="text-xs text-slate-500 hover:text-teal-700">Sửa</button><button onclick="deleteExpense('${e.id}')" class="text-xs text-rose-500 hover:text-rose-700">Xóa</button></div></div></div>`;
   }).join('');
 }
 function balances() {
@@ -648,7 +705,14 @@ function balancesRaw() {
   const s = {};
   state.members.forEach(m => s[m.id] = { id: m.id, name: m.name, child: !!m.child, deposit: Number(m.deposit || 0), paid: 0, consumed: 0, net: 0 });
   state.expenses.forEach(e => {
-    if (s[e.payerId]) s[e.payerId].paid += Number(e.amount || 0);
+    if (e.payerId === 'fund') {
+      const sf = expenseShortfall(e);
+      if (sf > 0 && e.shortfallPayerId && s[e.shortfallPayerId]) {
+        s[e.shortfallPayerId].paid += sf;
+      }
+    } else if (s[e.payerId]) {
+      s[e.payerId].paid += Number(e.amount || 0);
+    }
     Object.entries(e.splits || {}).forEach(([i, v]) => { if (s[i]) s[i].consumed += Number(v || 0); });
   });
   return Object.values(s).map(b => ({ ...b, net: b.deposit + b.paid - b.consumed }));
@@ -716,7 +780,7 @@ function addMember(e) {
 }
 function removeMember(id) {
   if (RO) return;
-  if (state.expenses.some(e => e.payerId === id || (e.splits && e.splits[id] > 0))) {
+  if (state.expenses.some(e => e.payerId === id || e.shortfallPayerId === id || (e.splits && e.splits[id] > 0))) {
     toast('Không thể xóa thành viên đã có trong khoản chi!');
     return;
   }
@@ -785,6 +849,35 @@ function onAmt(id) {
   recalculateSplitPreview();
 }
 function setQuickTitle(t) { $('expTitle').value = t; }
+
+// Cập nhật giao diện chọn người trả bù khi thanh toán Quỹ chung vượt số dư quỹ
+function updateFundShortfallUI() {
+  const payerId = $('expPayer').value;
+  const amount = toVnd($('expAmount').value);
+  const editId = $('editingExpenseId').value || null;
+  const box = $('fundShortfallBox');
+  if (!box) return;
+  if (payerId !== 'fund') {
+    box.classList.add('hidden');
+    return;
+  }
+  const fi = fundInfo(editId);
+  const avail = fi.bal;
+  const shortfall = Math.max(0, amount - avail);
+  if (shortfall > 0) {
+    box.classList.remove('hidden');
+    $('fundAvailText').textContent = money(avail);
+    $('fundShortfallText').textContent = money(shortfall);
+    $('fundShortfallAmtLabel').textContent = money(shortfall);
+  } else {
+    box.classList.add('hidden');
+  }
+}
+function onAmountOrPayerChange() {
+  updateFundShortfallUI();
+  recalculateSplitPreview();
+}
+
 function openExpenseModal(id = null) {
   if (RO) return;
   if (!state.members.length) {
@@ -792,8 +885,15 @@ function openExpenseModal(id = null) {
     switchTab('members');
     return;
   }
-  const ex = id ? state.expenses.find(x => x.id === id) : null, fi = fundInfo();
-  $('expPayer').innerHTML = ((fi.dep > 0 || (ex && ex.payerId === 'fund')) ? '<option value="fund">Quỹ chung (còn ' + esc(money(fi.bal)) + ')</option>' : '') + state.members.filter(m => !m.child || (ex && m.id === ex.payerId)).map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('');
+  const ex = id ? state.expenses.find(x => x.id === id) : null;
+  const fi = fundInfo(id);
+  const adultOpts = state.members
+    .filter(m => !m.child || (ex && (m.id === ex.payerId || m.id === ex.shortfallPayerId)))
+    .map(m => `<option value="${m.id}">${esc(m.name)}</option>`)
+    .join('');
+  const showFund = fi.bal > 0 || (ex && ex.payerId === 'fund');
+  $('expPayer').innerHTML = (showFund ? '<option value="fund">Quỹ chung (còn ' + esc(money(fi.bal)) + ')</option>' : '') + adultOpts;
+  $('expShortfallPayer').innerHTML = '<option value="">-- Chọn người trả bù phần thiếu --</option>' + adultOpts;
   $('editingExpenseId').value = id || '';
   $('splitValidationMsg').classList.add('hidden');
   if (ex) {
@@ -801,17 +901,20 @@ function openExpenseModal(id = null) {
     $('expTitle').value = ex.title;
     $('expAmount').value = ex.amount / K;
     $('expPayer').value = ex.payerId;
+    $('expShortfallPayer').value = ex.shortfallPayerId || (state.treasurerId || '');
     renderParticipants(ex.splits || {}, ex.fixed || (ex.splitMode === 'exact' ? ex.splits : {}));
     $('kidsTick').checked = Object.keys(ex.splits || {}).some(i => isChild(i) && ex.splits[i] > 0);
   } else {
     $('modalTitle').textContent = 'Thêm khoản chi mới';
     $('expTitle').value = '';
     $('expAmount').value = '';
+    $('expShortfallPayer').value = state.treasurerId || '';
     $('kidsTick').checked = false;
     const d = {};
     state.members.forEach(m => d[m.id] = true);
     renderParticipants(d, {});
   }
+  updateFundShortfallUI();
   applyKidVisibility();
   $('expenseModal').classList.remove('hidden');
   $('expenseModal').classList.add('flex');
@@ -834,13 +937,31 @@ function saveExpense(ev) {
   const id = $('editingExpenseId').value, title = $('expTitle').value.trim(), amount = toVnd($('expAmount').value), payerId = $('expPayer').value, msg = $('splitValidationMsg'), splits = {}, fixed = {};
   const bad = t => { msg.textContent = t; msg.classList.remove('hidden'); };
   if (!(amount > 0)) { bad('Nhập số tiền lớn hơn 0.'); return; }
+
+  let fundAmount = 0;
+  let shortfallPayerId = '';
+  if (payerId === 'fund') {
+    const fi = fundInfo(id || null);
+    const avail = fi.bal;
+    const shortfall = Math.max(0, amount - avail);
+    fundAmount = Math.min(amount, avail);
+    if (shortfall > 0) {
+      shortfallPayerId = $('expShortfallPayer').value;
+      if (!shortfallPayerId) {
+        bad(`Quỹ chung chỉ còn ${money(avail)}. Vui lòng chọn người trả bù phần thiếu (${money(shortfall)})!`);
+        return;
+      }
+    }
+  }
+
   const r = exactShares();
   if (!r.auto.length && !Object.keys(r.fixed).length) { bad('Vui lòng chọn ít nhất 1 người tham gia khoản chi!'); return; }
   if (r.left < -1) { bad(`Tổng đã nhập (${money(r.fs)}) vượt tổng hóa đơn (${money(amount)})!`); return; }
   if (!r.auto.length && Math.abs(r.left) > 1) { bad(`Tổng chia riêng (${money(r.fs)}) chưa khớp tổng hóa đơn (${money(amount)}). Hãy nhập thêm hoặc bỏ trống ô để chia đều phần còn lại.`); return; }
   Object.keys(r.fixed).forEach(i => { if (r.fixed[i] > 0) { splits[i] = r.fixed[i]; fixed[i] = r.fixed[i]; } });
   Object.keys(r.sh).forEach(i => { if (r.sh[i] > 0) splits[i] = r.sh[i]; });
-  const data = { title, amount, payerId, splitMode: 'exact', splits, fixed };
+
+  const data = { title, amount, payerId, fundAmount, shortfallPayerId, splitMode: 'exact', splits, fixed };
   if (id) {
     const x = state.expenses.findIndex(e => e.id === id);
     if (x > -1) state.expenses[x] = { ...state.expenses[x], ...data };
@@ -886,7 +1007,7 @@ async function exportImage() {
   } catch (e) {}
   const ms = state.members, bs = balances(), rawb = balancesRaw(), n = state.expenses.length, P = 28, RH = 36, S = 2, F = '"Be Vietnam Pro",sans-serif';
   const total = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0), tn = state.treasurerId ? mName(state.treasurerId) : 'Thủ quỹ chuyến đi';
-  const c1 = [['STT', 50, 'c'], ['Ngày', 100, 'l'], ['Nội dung', 210, 'l'], ['Người trả', 130, 'l'], ['Tổng tiền', 130, 'r']].concat(ms.map(m => [m.name + (m.child ? ' (TE)' : ''), 120, 'r']));
+  const c1 = [['STT', 50, 'c'], ['Ngày', 100, 'l'], ['Nội dung', 210, 'l'], ['Người trả', 210, 'l'], ['Tổng tiền', 130, 'r']].concat(ms.map(m => [m.name + (m.child ? ' (TE)' : ''), 120, 'r']));
   const c2 = [['Thành viên', 200, 'l'], ['Đã đóng quỹ', 140, 'r'], ['Đã ứng', 140, 'r'], ['Tiêu dùng', 140, 'r'], ['Chênh lệch', 140, 'r'], ['Ghi chú', 260, 'l']];
   const sw = c => c.reduce((s, x) => s + x[1], 0), W = Math.max(sw(c1), sw(c2)) + P * 2, H = P + 86 + 34 + RH * (n + 2) + 30 + 34 + RH * (bs.length + 2) + 24 + P;
   const cv = document.createElement('canvas');
@@ -926,11 +1047,16 @@ async function exportImage() {
     });
     return y + all.length * RH;
   };
+  const payerPlain = e => {
+    if (e.payerId !== 'fund') return mName(e.payerId);
+    const fp = expenseFundPortion(e), sf = expenseShortfall(e);
+    return sf > 0 && e.shortfallPayerId ? `Quỹ (${money(fp)}) + ${mName(e.shortfallPayerId)} (${money(sf)})` : 'Quỹ chung';
+  };
   T(state.tripName || 'Chia tiền nhóm', P, P + 14, 'left', '700 24px ' + F, '#0f172a', W - P * 2);
   T('Xuất ngày ' + new Date().toLocaleDateString('vi-VN') + ' • ' + ms.length + ' thành viên • Tổng chi ' + money(total) + ' • Trung bình ' + money(ms.length ? total / ms.length : 0) + '/người • Thủ quỹ: ' + tn + (fundInfo().dep ? ' • Quỹ chung còn ' + money(fundInfo().bal) : ''), P, P + 48, 'left', '400 13px ' + F, '#64748b', W - P * 2);
   let y = P + 86;
   T('1. Chi tiết các khoản chi (số tiền mỗi người phải chịu)', P, y + 12, 'left', '600 16px ' + F, '#0d9488');
-  y = table(y + 34, c1, state.expenses.map((e, i) => [String(i + 1), e.date || '', e.title, mName(e.payerId), money(e.amount)].concat(ms.map(m => e.splits && e.splits[m.id] > 0 ? money(e.splits[m.id]) : '–'))), ['', '', 'TỔNG CỘNG', '', money(total)].concat(rawb.map(b => money(b.consumed))));
+  y = table(y + 34, c1, state.expenses.map((e, i) => [String(i + 1), e.date || '', e.title, payerPlain(e), money(e.amount)].concat(ms.map(m => e.splits && e.splits[m.id] > 0 ? money(e.splits[m.id]) : '–'))), ['', '', 'TỔNG CỘNG', '', money(total)].concat(rawb.map(b => money(b.consumed))));
   y += 30;
   T('2. Đóng quỹ và kết quả chốt sổ', P, y + 12, 'left', '600 16px ' + F, '#0d9488');
   table(y + 34, c2, bs.map(b => {
