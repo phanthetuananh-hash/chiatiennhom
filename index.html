@@ -57,6 +57,14 @@ body{font-family:'Be Vietnam Pro',system-ui,-apple-system,sans-serif;background:
 </head>
 <body class="min-h-screen flex flex-col">
 
+<style>.ro #homeBtn{display:none!important}#toast{z-index:200!important}</style>
+<div id="homeScreen" class="hidden fixed inset-0 z-[55] bg-slate-50 overflow-y-auto" style="padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)">
+ <div class="max-w-xl mx-auto px-4 py-6 space-y-4">
+  <div class="flex items-center gap-2.5"><div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">₫</div><div><h1 class="text-lg font-bold text-slate-900 leading-tight">Chia Tiền Nhóm</h1><p class="text-xs text-slate-500">Các tour của bạn</p></div></div>
+  <button type="button" onclick="startNewTour()" class="w-full bg-teal-600 text-white text-sm font-semibold py-3.5 rounded-xl shadow-sm">+ Tạo tour mới</button>
+  <div id="tourList" class="space-y-3"></div>
+ </div>
+</div>
 <div id="onboardingScreen" class="wizard-backdrop hidden">
  <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5">
   <div class="flex items-center justify-between">
@@ -64,7 +72,7 @@ body{font-family:'Be Vietnam Pro',system-ui,-apple-system,sans-serif;background:
     <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold text-lg">₫</div>
     <div><h1 class="text-base font-bold text-slate-900">Chia Tiền Nhóm</h1><p class="text-xs text-slate-500">Khởi tạo tour mới</p></div>
    </div>
-   <span id="stepIndicator" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-teal-700">Bước 1 / 2</span>
+   <span id="stepIndicator" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-teal-700">Bước 1 / 3</span>
   </div>
   <div id="step1Box" class="space-y-4">
    <div>
@@ -73,15 +81,28 @@ body{font-family:'Be Vietnam Pro',system-ui,-apple-system,sans-serif;background:
     <p id="step1Error" class="text-xs text-rose-600 mt-1.5 hidden">Vui lòng nhập tên Tour trước khi sang bước 2.</p>
    </div>
    <div class="flex items-center justify-between gap-2 pt-2">
-    <span></span>
+    <button type="button" onclick="cancelWizard()" class="text-sm text-slate-500 px-2 py-3">← Danh sách tour</button>
     <button id="nextStepBtn" type="button" class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold px-4 py-3 rounded-xl transition">Tiếp tục →</button>
    </div>
+  </div>
+  <div id="stepTBox" class="hidden space-y-4">
+   <div>
+    <div class="flex items-center justify-between mb-1.5">
+     <label for="wizardTreasurer" class="block text-sm font-semibold text-slate-800">Bước 2: Tên thủ quỹ</label>
+     <button type="button" onclick="backToStep1()" class="text-xs text-slate-500 py-2">← Đổi tên tour</button>
+    </div>
+    <p class="text-xs text-slate-500 mb-2.5">Thủ quỹ là người nhập thu chi chính thức và cũng là một thành viên của nhóm.</p>
+    <input id="wizardTreasurer" type="text" placeholder="Tên thủ quỹ" onkeydown="if(event.key==='Enter'){event.preventDefault();goToStepM()}" class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-teal-600">
+    <div class="amt-wrap mt-2"><input id="wizardTreasurerDeposit" type="text" inputmode="decimal" autocomplete="off" placeholder="Đóng quỹ trước (có thể bỏ trống)" class="w-full text-sm border border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:border-teal-600"><span>.000 ₫</span></div>
+    <p id="stepTError" class="text-xs text-rose-600 mt-1.5 hidden">Vui lòng nhập tên thủ quỹ.</p>
+   </div>
+   <div class="flex items-center justify-end pt-2"><button type="button" onclick="goToStepM()" class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold px-4 py-3 rounded-xl transition">Tiếp tục →</button></div>
   </div>
   <div id="step2Box" class="hidden space-y-4">
    <div>
     <div class="flex items-center justify-between mb-1.5">
-     <label for="wizardMemberInput" class="block text-sm font-semibold text-slate-800">Bước 2: Thành viên tham gia</label>
-     <button type="button" onclick="backToStep1()" class="text-xs text-slate-500 py-2">← Đổi tên</button>
+     <label for="wizardMemberInput" class="block text-sm font-semibold text-slate-800">Bước 3: Các thành viên khác</label>
+     <button type="button" onclick="backToStepT()" class="text-xs text-slate-500 py-2">← Thủ quỹ</button>
     </div>
     <p class="text-xs text-slate-500 mb-2.5">Tour: <span id="wizardTripPreview" class="font-semibold text-slate-800"></span></p>
     <div class="flex gap-2">
@@ -94,7 +115,7 @@ body{font-family:'Be Vietnam Pro',system-ui,-apple-system,sans-serif;background:
     <p id="step2Error" class="text-xs text-rose-600 mt-1.5 hidden">Vui lòng thêm ít nhất 1 thành viên tham gia.</p>
    </div>
    <div id="wizardMemberList" class="space-y-1.5 max-h-48 overflow-y-auto border border-slate-200 rounded-xl p-2.5 bg-slate-50"></div>
-   <button id="finishOnboardingBtn" type="button" class="w-full bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold py-3 rounded-xl shadow-sm transition">Bắt đầu ghi chi tiêu</button>
+   <button id="finishOnboardingBtn" type="button" class="w-full bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold py-3 rounded-xl shadow-sm transition">Tạo tour và bắt đầu</button>
   </div>
  </div>
 </div>
@@ -102,6 +123,7 @@ body{font-family:'Be Vietnam Pro',system-ui,-apple-system,sans-serif;background:
 <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
  <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
   <div class="flex items-center gap-2.5 min-w-0">
+   <button id="homeBtn" type="button" onclick="goHome()" class="shrink-0 text-slate-600 text-sm font-medium px-2 py-2 -ml-2" aria-label="Danh sách tour">☰</button>
    <div class="w-10 h-10 shrink-0 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">₫</div>
    <div class="min-w-0">
     <div class="flex items-center gap-2">
@@ -209,41 +231,20 @@ body{font-family:'Be Vietnam Pro',system-ui,-apple-system,sans-serif;background:
     <h2 class="text-base font-bold text-slate-800">Link xem trực tiếp (thời gian thực)</h2>
     <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Chỉ xem</span>
    </div>
-   <p class="text-xs text-slate-500 leading-relaxed">Người có link thấy khoản chi, quỹ chung và chốt sổ <b>cập nhật ngay khi bạn nhập</b>, không cần gửi lại link và không sửa được dữ liệu.</p>
-   <div id="fbSetup" class="space-y-2">
-    <p class="text-xs text-slate-600 leading-relaxed">Cần cấu hình Firebase một lần (miễn phí). Làm theo hướng dẫn mình đã gửi, rồi dán đoạn <b>firebaseConfig</b> và <b>địa chỉ Realtime Database</b> vào ô dưới.</p>
-    <textarea id="fbCfgInput" rows="6" style="font-size:16px" placeholder="Dán firebaseConfig và địa chỉ Realtime Database vào đây..." class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono"></textarea>
-    <button type="button" onclick="fbSaveConfig()" class="bg-slate-800 text-white text-sm font-semibold px-4 py-3 rounded-lg">Lưu cấu hình</button>
+   <p class="text-xs text-slate-500 leading-relaxed">Link được tạo tự động cho tour này. Người có link thấy khoản chi, quỹ chung và chốt sổ <b>cập nhật ngay khi bạn nhập</b>, nhưng không sửa được dữ liệu.</p>
+   <p id="fbStatus" class="text-xs text-slate-600"></p>
+   <input id="liveLinkInput" type="text" readonly placeholder="Đang tạo link..." class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg px-3 py-2.5 text-slate-600 select-all focus:outline-none">
+   <div class="flex flex-wrap gap-2">
+    <button type="button" onclick="fbCopy()" class="bg-teal-600 text-white text-sm font-semibold px-4 py-3 rounded-lg">Sao chép link</button>
+    <button type="button" onclick="fbEnsureShare(false)" class="text-xs text-slate-500 px-2 py-3">Đồng bộ lại</button>
    </div>
-   <div id="fbLive" class="hidden space-y-2">
-    <p id="fbStatus" class="text-xs text-slate-600"></p>
-    <input id="liveLinkInput" type="text" readonly placeholder="Bấm “Bật chia sẻ trực tiếp” để tạo link..." class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg px-3 py-2.5 text-slate-600 select-all focus:outline-none">
-    <div class="flex flex-wrap gap-2">
-     <button id="fbStartBtn" type="button" onclick="fbStartShare()" class="bg-emerald-600 text-white text-sm font-semibold px-4 py-3 rounded-lg">Bật chia sẻ trực tiếp</button>
-     <button id="fbCopyBtn" type="button" onclick="fbCopy()" class="hidden bg-teal-600 text-white text-sm font-semibold px-4 py-3 rounded-lg">Sao chép link</button>
-     <button id="fbStopBtn" type="button" onclick="fbStopShare()" class="hidden bg-rose-50 text-rose-700 border border-rose-200 text-sm font-medium px-4 py-3 rounded-lg">Tắt chia sẻ</button>
-     <button id="fbResetCfgBtn" type="button" onclick="fbResetConfig()" class="text-xs text-slate-500 px-2 py-3">Đổi cấu hình</button>
-    </div>
-   </div>
-  </div>
-  <div class="bg-white p-5 rounded-xl border border-teal-200 card-shadow space-y-3">
-   <div class="flex items-center justify-between gap-2">
-    <h2 class="text-base font-bold text-slate-800">Link bản chụp (không tự cập nhật)</h2>
-    <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">Không thể chỉnh sửa</span>
-   </div>
-   <p class="text-xs text-slate-500 leading-relaxed">Tạo đường link riêng chứa toàn bộ số liệu hiện tại để gửi cho thành viên trong nhóm. Người mở link sẽ thấy ngay <b>ảnh bảng Excel thu chi thực tế</b> và chi tiết chốt sổ, nhưng <b>không thể thêm, xóa hay sửa</b> dữ liệu của bạn.</p>
-   <div class="flex flex-col sm:flex-row gap-2">
-    <input id="publicShareLinkInput" type="text" readonly placeholder="Bấm nút bên dưới để tạo link chia sẻ..." class="flex-1 min-w-0 text-xs bg-slate-50 border border-slate-300 rounded-lg px-3 py-2.5 text-slate-600 select-all focus:outline-none">
-    <button type="button" onclick="generatePublicViewLink()" class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold px-4 py-2.5 rounded-lg shrink-0 transition">Tạo &amp; sao chép link</button>
-   </div>
-   <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200/80 rounded-lg px-3 py-2">Lưu ý: Mỗi khi bạn nhập thêm khoản chi mới, hãy bấm lại <b>“Tạo &amp; sao chép link”</b> để cập nhật số liệu mới nhất gửi cho mọi người.</p>
   </div>
 
   <div class="bg-white p-5 rounded-xl border border-slate-200 card-shadow space-y-4">
    <div><h2 class="text-base font-bold text-slate-800">Xuất bảng tổng hợp</h2><p class="text-xs text-slate-500 mt-1">Tạo ảnh bảng tính gồm toàn bộ khoản chi và kết quả chốt sổ để lưu hoặc gửi vào Zalo. Dữ liệu tự động lưu trên trình duyệt của bạn.</p></div>
    <div class="flex flex-wrap gap-3">
     <button onclick="exportImage()" class="w-full sm:w-auto bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold px-4 py-3.5 rounded-lg">Xuất ảnh bảng Excel</button>
-    <button onclick="resetAllData()" class="bg-rose-50 text-rose-700 text-sm font-medium px-4 py-3 rounded-lg border border-rose-200">Xóa toàn bộ &amp; tạo Tour mới</button>
+    <button onclick="goHome()" class="bg-slate-100 text-slate-800 text-sm font-medium px-4 py-3 rounded-lg border border-slate-200">Về danh sách tour</button>
    </div>
   </div>
  </section>
@@ -452,9 +453,9 @@ function init() {
     renderAll();
     enableReadOnlyMode();
   } else {
-    checkOnboarding();
+    loadTours();
     renderAll();
-    fbBoot();
+    goHome();
   }
 }
 function checkOnboarding() {
@@ -484,26 +485,55 @@ function goToStep2() {
   $('step1Error').classList.add('hidden');
   state.tripName = name;
   $('tripNameInput').value = name;
-  $('wizardTripPreview').textContent = name;
   $('step1Box').classList.add('hidden');
+  $('step2Box').classList.add('hidden');
+  $('stepTBox').classList.remove('hidden');
+  $('stepIndicator').textContent = 'Bước 2 / 3';
+  const t = draft.find(m => m.isTreasurer);
+  $('wizardTreasurer').value = t ? t.name : '';
+  $('wizardTreasurerDeposit').value = t && t.deposit ? t.deposit / 1000 : '';
+  setTimeout(() => $('wizardTreasurer').focus(), 50);
+}
+function goToStepM() {
+  const n = ($('wizardTreasurer').value || '').trim();
+  if (!n) {
+    $('stepTError').classList.remove('hidden');
+    $('wizardTreasurer').focus();
+    return;
+  }
+  $('stepTError').classList.add('hidden');
+  const dep = toVnd($('wizardTreasurerDeposit').value);
+  const t = draft.find(m => m.isTreasurer);
+  if (t) { t.name = n; t.deposit = dep; }
+  else draft.unshift({ id: 'm_' + Date.now() + '_t', name: n, child: false, parent: '', deposit: dep, isTreasurer: true });
+  $('wizardTripPreview').textContent = state.tripName;
+  $('stepTBox').classList.add('hidden');
   $('step2Box').classList.remove('hidden');
-  $('stepIndicator').textContent = 'Bước 2 / 2';
+  $('stepIndicator').textContent = 'Bước 3 / 3';
   renderWizardMembers();
   setTimeout(() => $('wizardMemberInput').focus(), 50);
 }
 function backToStep1() {
+  $('stepTBox').classList.add('hidden');
   $('step2Box').classList.add('hidden');
   $('step1Box').classList.remove('hidden');
-  $('stepIndicator').textContent = 'Bước 1 / 2';
+  $('stepIndicator').textContent = 'Bước 1 / 3';
+}
+function backToStepT() {
+  $('step2Box').classList.add('hidden');
+  $('stepTBox').classList.remove('hidden');
+  $('stepIndicator').textContent = 'Bước 2 / 3';
+}
+function showWizMsg(t) {
+  const e = $('step2Error');
+  e.textContent = t;
+  e.classList.remove('hidden');
 }
 function addWizardMember() {
   const i = $('wizardMemberInput'), n = (i.value || '').trim();
-  if (!n) return;
+  if (!n) { showWizMsg('Vui lòng nhập tên thành viên rồi bấm Thêm.'); i.focus(); return; }
   const kid = $('wizardChild').checked, par = $('wizardParent').value;
-  if (kid && !par) {
-    toast('Hãy chọn bố hoặc mẹ của bé.');
-    return;
-  }
+  if (kid && !par) { showWizMsg('Hãy chọn bố hoặc mẹ của bé ở ô bên dưới.'); return; }
   draft.push({
     id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
     name: n,
@@ -520,6 +550,7 @@ function addWizardMember() {
   i.focus();
 }
 function removeWizardMember(id) {
+  if (draft.some(k => k.id === id && k.isTreasurer)) { toast('Không thể xóa thủ quỹ.'); return; }
   if (draft.some(k => k.parent === id)) {
     toast('Hãy xóa các bé của người này trước.');
     return;
@@ -554,34 +585,28 @@ function setParent(id, pid) {
   }
 }
 function renderWizardMembers() {
-  $('wizardMemberList').innerHTML = draft.length
-    ? draft.map((m, i) => `<div class="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-slate-200/80"><div class="flex items-center gap-2.5 flex-wrap"><span class="w-6 h-6 rounded-full ${COLORS[i % 7]} text-white text-xs font-bold flex items-center justify-center shrink-0">${esc(m.name.charAt(0).toUpperCase())}</span><span class="text-sm font-medium text-slate-800">${esc(m.name)}</span>${m.child ? '<span class="text-[11px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">Trẻ em' + (m.parent ? ' • con của ' + esc(pName(draft, m.parent)) : '') + '</span>' : ''}${m.deposit ? '<span class="text-[11px] px-1.5 py-0.5 rounded bg-teal-50 text-teal-700">Quỹ ' + money(m.deposit) + '</span>' : ''}</div><button type="button" onclick="removeWizardMember('${m.id}')" class="text-xs text-slate-400 hover:text-rose-600 px-2 py-2">Xóa</button></div>`).join('')
-    : '<p class="text-xs text-slate-400 text-center py-3">Chưa có thành viên nào. Nhập tên và bấm Thêm.</p>';
+  $('wizardMemberList').innerHTML = draft.length ? draft.map((m, i) => `<div class="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-slate-200/80"><div class="flex items-center gap-2.5 flex-wrap"><span class="w-6 h-6 rounded-full ${COLORS[i % 7]} text-white text-xs font-bold flex items-center justify-center">${esc(m.name.charAt(0).toUpperCase())}</span><span class="text-sm font-medium text-slate-800">${esc(m.name)}</span>${m.isTreasurer ? '<span class="text-[11px] px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200">Thủ quỹ</span>' : ''}${m.child ? '<span class="text-[11px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">Trẻ em ×0,5' + (m.parent ? ' • con của ' + esc(pName(draft, m.parent)) : '') + '</span>' : ''}${m.deposit ? '<span class="text-[11px] px-1.5 py-0.5 rounded bg-teal-50 text-teal-700">Quỹ ' + money(m.deposit) + '</span>' : ''}</div>${m.isTreasurer ? '' : `<button type="button" onclick="removeWizardMember('${m.id}')" class="text-xs text-slate-400 px-2 py-2">Xóa</button>`}</div>`).join('') : '<p class="text-xs text-slate-400 text-center py-3">Chưa có thành viên nào.</p>';
 }
 function finishOnboarding() {
-  if (!state.tripName || !state.tripName.trim()) {
-    backToStep1();
-    return;
-  }
-  if (!draft.length) {
-    $('step2Error').classList.remove('hidden');
-    return;
-  }
-  state.members = [...draft];
-  save();
+  if (!state.tripName || !state.tripName.trim()) { backToStep1(); return; }
+  if (!draft.length || !draft[0].isTreasurer) { backToStepT(); return; }
+  state.members = draft.map(m => ({ id: m.id, name: m.name, child: !!m.child, parent: m.parent || '', deposit: m.deposit || 0 }));
+  state.treasurerId = draft[0].id;
+  curTour = { id: newId(), createdAt: Date.now(), completed: false, shareId: '', state: state };
+  tours.list.unshift(curTour);
+  persistTours();
   $('onboardingScreen').classList.add('hidden');
+  $('tripNameInput').value = state.tripName;
+  switchTab('expenses');
   renderAll();
-  toast(`Đã tạo Tour “${state.tripName}” với ${state.members.length} thành viên`);
+  toast('Đã tạo tour “' + state.tripName + '”. Đang tạo link xem trực tiếp...');
+  fbEnsureShare(true);
 }
 function save() {
   if (RO) return;
-  try {
-    localStorage.setItem(KEY, JSON.stringify(state));
-  } catch (e) {}
+  if (curTour) { curTour.state = state; persistTours(); }
   fbScheduleSync();
 }
-
-// Tính phần tiền chi từ Quỹ chung của một khoản chi (tương thích dữ liệu cũ lẫn mới)
 function expenseFundPortion(e) {
   if (e.payerId !== 'fund') return 0;
   if (typeof e.fundAmount === 'number' && !isNaN(e.fundAmount) && (e.fundAmount > 0 || e.shortfallPayerId)) {
@@ -789,7 +814,7 @@ function renderSettle() {
 function renderMembers() {
   const c = $('memberListContainer');
   c.innerHTML = state.members.length
-    ? state.members.map((m, i) => `<div class="bg-white p-3.5 rounded-xl border border-slate-200 card-shadow flex items-center justify-between"><div class="flex items-center gap-3"><div class="w-9 h-9 rounded-full ${COLORS[i % 7]} text-white font-bold text-sm flex items-center justify-center shrink-0">${esc(m.name.charAt(0).toUpperCase())}</div><div class="min-w-0"><span class="text-sm font-semibold text-slate-800">${esc(m.name)}</span> ${m.child ? '<span class="text-[11px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">Trẻ em</span>' : ''}${m.child && !m.parent ? '<p class="text-xs text-rose-600">Chưa chọn bố/mẹ</p>' : ''}${m.deposit ? '<p class="text-xs text-teal-700">Đã đóng quỹ ' + money(m.deposit) + '</p>' : ''}</div></div><div class="flex flex-wrap justify-end gap-1 shrink-0 max-w-[50%]"><button onclick="addDeposit('${m.id}')" class="text-xs text-teal-700">Đóng quỹ</button>${m.child ? parentSelect(m) + '<button onclick="toggleChild(\'' + m.id + '\')" class="text-xs text-slate-500">→ Người lớn</button>' : ''}<button onclick="removeMember('${m.id}')" class="text-xs text-slate-400">Xóa</button></div></div>`).join('')
+    ? state.members.map((m, i) => `<div class="bg-white p-3.5 rounded-xl border border-slate-200 card-shadow flex items-center justify-between"><div class="flex items-center gap-3"><div class="w-9 h-9 rounded-full ${COLORS[i % 7]} text-white font-bold text-sm flex items-center justify-center shrink-0">${esc(m.name.charAt(0).toUpperCase())}</div><div class="min-w-0"><span class="text-sm font-semibold text-slate-800">${esc(m.name)}</span> ${m.id === state.treasurerId ? '<span class="text-[11px] px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200">Thủ quỹ</span> ' : ''}${m.child ? '<span class="text-[11px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">Trẻ em</span>' : ''}${m.child && !m.parent ? '<p class="text-xs text-rose-600">Chưa chọn bố/mẹ</p>' : ''}${m.deposit ? '<p class="text-xs text-teal-700">Đã đóng quỹ ' + money(m.deposit) + '</p>' : ''}</div></div><div class="flex flex-wrap justify-end gap-1 shrink-0 max-w-[50%]"><button onclick="addDeposit('${m.id}')" class="text-xs text-teal-700">Đóng quỹ</button>${m.child ? parentSelect(m) + '<button onclick="toggleChild(\'' + m.id + '\')" class="text-xs text-slate-500">→ Người lớn</button>' : ''}<button onclick="removeMember('${m.id}')" class="text-xs text-slate-400">Xóa</button></div></div>`).join('')
     : '<p class="text-xs text-slate-400 col-span-2 text-center py-6 bg-white rounded-xl border border-slate-200">Chưa có thành viên nào.</p>';
 }
 function addMember(e) {
@@ -821,7 +846,7 @@ function removeMember(id) {
     toast('Hãy xóa hoặc đổi bố/mẹ của các bé trước.');
     return;
   }
-  if (state.treasurerId === id) state.treasurerId = '';
+  if (state.treasurerId === id) { toast('Không thể xóa thủ quỹ của tour.'); return; }
   delete state.settledMembers[id];
   state.members = state.members.filter(m => m.id !== id);
   save();
@@ -1151,6 +1176,102 @@ function resetAllData() {
   renderAll();
   toast('Đã xóa dữ liệu cũ');
 }
+/* ===== Danh sách tour (lưu lịch sử) ===== */
+const TOURS_KEY = 'chia_tien_tours_v1', FB_TRIP_KEY = 'chia_tien_fb_trip';
+let tours = { list: [] }, curTour = null;
+const newId = () => 't_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function persistTours() { try { localStorage.setItem(TOURS_KEY, JSON.stringify(tours)); } catch (e) {} }
+function loadTours() {
+  tours = { list: [] };
+  try {
+    const r = JSON.parse(localStorage.getItem(TOURS_KEY) || 'null');
+    if (r && Array.isArray(r.list)) tours = r;
+  } catch (e) {}
+  if (!tours.list.length) {
+    try {
+      const old = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (old && old.members && old.members.length) {
+        tours.list.push({ id: newId(), createdAt: Date.now(), completed: false, shareId: localStorage.getItem(FB_TRIP_KEY) || '', state: { ...empty(), ...old } });
+        persistTours();
+      }
+    } catch (e) {}
+  }
+}
+function renderTourList() {
+  const el = $('tourList');
+  if (!el) return;
+  if (!tours.list.length) {
+    el.innerHTML = '<div class="bg-white border border-dashed border-slate-300 rounded-xl p-8 text-center text-sm text-slate-500">Chưa có tour nào. Bấm “Tạo tour mới” để bắt đầu.</div>';
+    return;
+  }
+  el.innerHTML = tours.list.map(t => {
+    const st = t.state || {}, ex = st.expenses || [], mem = st.members || [];
+    const tot = ex.reduce((s, e) => s + Number(e.amount || 0), 0), d = new Date(t.createdAt).toLocaleDateString('vi-VN');
+    const badge = t.completed ? 'bg-slate-100 text-slate-600 border border-slate-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+    return `<div class="bg-white rounded-xl border border-slate-200 card-shadow p-4 space-y-3"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><p class="text-base font-bold text-slate-900 truncate">${esc(st.tripName || 'Tour chưa đặt tên')}</p><p class="text-xs text-slate-500 mt-0.5">${d} • ${mem.length} thành viên • ${ex.length} khoản chi</p></div><span class="shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${badge}">${t.completed ? 'Đã hoàn thành' : 'Đang diễn ra'}</span></div><p class="text-sm text-slate-700">Tổng chi: <b>${money(tot)}</b></p><div class="flex flex-wrap gap-2"><button type="button" onclick="openTour('${t.id}')" class="bg-teal-600 text-white text-sm font-semibold px-4 py-2.5 rounded-lg">Mở tour</button><button type="button" onclick="toggleTourDone('${t.id}')" class="bg-slate-100 text-slate-700 text-sm font-medium px-4 py-2.5 rounded-lg border border-slate-200">${t.completed ? 'Mở lại' : 'Đánh dấu hoàn thành'}</button>${t.completed ? `<button type="button" onclick="deleteTour('${t.id}')" class="bg-rose-50 text-rose-700 text-sm font-medium px-4 py-2.5 rounded-lg border border-rose-200">Xóa</button>` : ''}</div></div>`;
+  }).join('');
+}
+function startNewTour() {
+  state = empty(); curTour = null; draft = [];
+  ['wizardTripName', 'wizardTreasurer', 'wizardTreasurerDeposit', 'wizardMemberInput', 'wizardDeposit'].forEach(i => { $(i).value = ''; });
+  $('wizardChild').checked = false;
+  $('wizardParent').style.display = 'none';
+  ['step1Error', 'stepTError', 'step2Error'].forEach(i => $(i).classList.add('hidden'));
+  $('step1Box').classList.remove('hidden');
+  $('stepTBox').classList.add('hidden');
+  $('step2Box').classList.add('hidden');
+  $('stepIndicator').textContent = 'Bước 1 / 3';
+  renderWizardMembers();
+  $('homeScreen').classList.add('hidden');
+  $('onboardingScreen').classList.remove('hidden');
+  setTimeout(() => $('wizardTripName').focus(), 50);
+}
+function cancelWizard() { $('onboardingScreen').classList.add('hidden'); goHome(); }
+function goHome() {
+  try { closeExpenseModal(); closeDeposit(); $('imgModal').classList.add('hidden'); } catch (e) {}
+  curTour = null;
+  renderTourList();
+  $('homeScreen').classList.remove('hidden');
+  window.scrollTo(0, 0);
+}
+function openTour(id) {
+  const t = tours.list.find(x => x.id === id);
+  if (!t) return;
+  curTour = t;
+  state = { ...empty(), ...t.state };
+  t.state = state;
+  $('tripNameInput').value = state.tripName || '';
+  $('homeScreen').classList.add('hidden');
+  switchTab('expenses');
+  renderAll();
+  fbRender();
+  fbEnsureShare(false);
+}
+function toggleTourDone(id) {
+  const t = tours.list.find(x => x.id === id);
+  if (!t) return;
+  t.completed = !t.completed;
+  persistTours();
+  renderTourList();
+}
+async function deleteTour(id) {
+  const t = tours.list.find(x => x.id === id);
+  if (!t) return;
+  if (!t.completed) { toast('Hãy đánh dấu hoàn thành trước khi xóa.'); return; }
+  if (window.__delArm !== id) {
+    window.__delArm = id;
+    toast('Bấm “Xóa” lần nữa để xóa vĩnh viễn tour này.');
+    setTimeout(() => { if (window.__delArm === id) window.__delArm = null; }, 4000);
+    return;
+  }
+  window.__delArm = null;
+  tours.list = tours.list.filter(x => x.id !== id);
+  persistTours();
+  renderTourList();
+  toast('Đã xóa tour.');
+  try { if (t.shareId && fbInit(FB_DEFAULT_CONFIG) && firebase.auth().currentUser) await fbDb.ref('trips/' + t.shareId).remove(); } catch (e) {}
+}
+
 /* ===== Chia sẻ trực tiếp bằng Firebase Realtime Database ===== */
 const FB_DEFAULT_CONFIG = {
   apiKey: "AIzaSyBt8IZzkJu0rM52RxrfMT78y0EgTXQcj9A",
@@ -1158,17 +1279,9 @@ const FB_DEFAULT_CONFIG = {
   databaseURL: "https://chiatiennhom-35a82-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "chiatiennhom-35a82",
   appId: "1:408001691258:web:9d0b615cbd66f58dba05c3"
-}; // có thể dán cấu hình cố định: { apiKey:"...", authDomain:"...", databaseURL:"...", projectId:"...", appId:"..." }
-const FB_CFG_KEY = 'chia_tien_fb_cfg', FB_TRIP_KEY = 'chia_tien_fb_trip';
-let fbApp = null, fbDb = null, fbTimer = null, fbTripId = '';
-
-function fbGetConfig() {
-  if (FB_DEFAULT_CONFIG) return FB_DEFAULT_CONFIG;
-  try {
-    const c = JSON.parse(localStorage.getItem(FB_CFG_KEY) || 'null');
-    return c && c.apiKey && c.databaseURL ? c : null;
-  } catch (e) { return null; }
-}
+};
+let fbApp = null, fbDb = null, fbTimer = null;
+function fbGetConfig() { return FB_DEFAULT_CONFIG; }
 function fbMinCfg(c) {
   const o = {};
   ['apiKey', 'authDomain', 'databaseURL', 'projectId', 'appId'].forEach(k => { if (c[k]) o[k] = c[k]; });
@@ -1186,28 +1299,6 @@ function b64uDec(str) {
   const bin = atob(b), bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return new TextDecoder().decode(bytes);
-}
-function fbParseConfig(text) {
-  const out = {};
-  ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'].forEach(k => {
-    const m = text.match(new RegExp(k + '\\s*["\']?\\s*:\\s*["\']([^"\']+)["\']'));
-    if (m) out[k] = m[1];
-  });
-  const u = text.match(/https:\/\/[a-z0-9.\-]+\.(?:firebaseio\.com|firebasedatabase\.app)/i);
-  if (u) out.databaseURL = u[0];
-  return out;
-}
-function fbSaveConfig() {
-  const cfg = fbParseConfig($('fbCfgInput').value || '');
-  if (!cfg.apiKey || !cfg.projectId) { toast('Chưa đọc được cấu hình. Hãy dán đủ đoạn firebaseConfig.'); return; }
-  if (!cfg.databaseURL) { toast('Thiếu địa chỉ Realtime Database (dạng https://...firebasedatabase.app).'); return; }
-  try { localStorage.setItem(FB_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
-  toast('Đã lưu cấu hình Firebase.');
-  fbRender();
-}
-function fbResetConfig() {
-  try { localStorage.removeItem(FB_CFG_KEY); } catch (e) {}
-  fbRender();
 }
 function fbInit(cfg) {
   if (!window.firebase) return false;
@@ -1230,88 +1321,58 @@ function fbErr(e) {
   let hint = msg;
   if (code.indexOf('operation-not-allowed') > -1 || code.indexOf('admin-restricted') > -1) hint = 'Chưa bật đăng nhập Ẩn danh (Anonymous) trong Authentication.';
   else if (code.indexOf('unauthorized-domain') > -1) hint = 'Hãy thêm tên miền github.io vào Authentication > Settings > Authorized domains.';
-  else if (/PERMISSION_DENIED/i.test(code + msg)) hint = 'Không có quyền ghi. Kiểm tra Rules hoặc bấm Tắt chia sẻ rồi Bật lại để tạo link mới.';
+  else if (/PERMISSION_DENIED/i.test(code + msg)) hint = 'Không có quyền ghi. Kiểm tra Rules đã Publish chưa.';
   else if (code.indexOf('api-key') > -1) hint = 'API key không đúng. Kiểm tra lại cấu hình.';
   fbStatus('Lỗi: ' + hint, 'err');
 }
 function fbLink() {
-  const cfg = fbGetConfig();
-  return location.href.split('#')[0] + '#live=' + fbTripId + '&c=' + b64uEnc(JSON.stringify(fbMinCfg(cfg)));
+  return location.href.split('#')[0] + '#live=' + curTour.shareId + '&c=' + b64uEnc(JSON.stringify(fbMinCfg(fbGetConfig())));
 }
 function fbRender() {
-  if (!$('fbSetup')) return;
-  const cfg = fbGetConfig(), sharing = !!fbTripId && !!cfg;
-  $('fbSetup').classList.toggle('hidden', !!cfg);
-  $('fbLive').classList.toggle('hidden', !cfg);
-  $('fbStartBtn').classList.toggle('hidden', sharing);
-  $('fbCopyBtn').classList.toggle('hidden', !sharing);
-  $('fbStopBtn').classList.toggle('hidden', !sharing);
-  $('fbResetCfgBtn').classList.toggle('hidden', sharing);
-  $('liveLinkInput').value = sharing ? fbLink() : '';
+  const inp = $('liveLinkInput');
+  if (!inp) return;
+  inp.value = curTour && curTour.shareId ? fbLink() : '';
 }
-async function fbPush() {
-  if (!fbTripId || !fbDb || RO) return;
+async function fbPush(t) {
+  if (!t || !t.shareId || !fbDb || RO) return;
   const u = firebase.auth().currentUser;
   if (!u) return;
-  await fbDb.ref('trips/' + fbTripId).set({
+  await fbDb.ref('trips/' + t.shareId).set({
     owner: u.uid,
-    data: JSON.stringify(packState(state)),
+    data: JSON.stringify(packState(t.state)),
     updatedAt: firebase.database.ServerValue.TIMESTAMP
   });
 }
 function fbScheduleSync() {
-  if (RO || !fbTripId || !fbDb) return;
+  if (RO || !curTour || !curTour.shareId || !fbDb) return;
   clearTimeout(fbTimer);
+  const t = curTour;
   fbTimer = setTimeout(() => {
-    fbPush().then(() => fbStatus('Đã đồng bộ lúc ' + new Date().toLocaleTimeString('vi-VN') + ' ✓', 'ok')).catch(fbErr);
+    fbPush(t).then(() => fbStatus('Đã đồng bộ lúc ' + new Date().toLocaleTimeString('vi-VN') + ' ✓', 'ok')).catch(fbErr);
   }, 600);
 }
-function fbBoot() {
-  try { fbTripId = localStorage.getItem(FB_TRIP_KEY) || ''; } catch (e) { fbTripId = ''; }
-  fbRender();
-  const cfg = fbGetConfig();
-  if (!cfg || !fbTripId) return;
-  if (!fbInit(cfg)) { fbStatus('Không tải được Firebase. Kiểm tra kết nối mạng.', 'err'); return; }
-  fbStatus('Đang kết nối...', '');
-  firebase.auth().onAuthStateChanged(u => {
-    if (u) fbPush().then(() => fbStatus('Đang đồng bộ trực tiếp ✓', 'ok')).catch(fbErr);
-    else firebase.auth().signInAnonymously().catch(fbErr);
-  });
-}
-async function fbStartShare() {
-  const cfg = fbGetConfig();
-  if (!cfg) { toast('Hãy dán cấu hình Firebase trước.'); return; }
-  if (!state.members.length) { toast('Hãy thêm thành viên trước khi chia sẻ.'); return; }
-  if (!fbInit(cfg)) { fbStatus('Không tải được Firebase. Kiểm tra kết nối mạng.', 'err'); return; }
-  fbStatus('Đang kết nối...', '');
+async function fbEnsureShare(copy) {
+  if (RO || !curTour) return;
+  const t = curTour;
+  if (!fbInit(fbGetConfig())) { fbStatus('Không tải được Firebase. Kiểm tra kết nối mạng.', 'err'); return; }
+  fbStatus('Đang tạo link xem trực tiếp...', '');
   try {
     if (!firebase.auth().currentUser) await firebase.auth().signInAnonymously();
-    if (!fbTripId) {
-      fbTripId = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
+    if (!t.shareId) {
+      t.shareId = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
+      persistTours();
     }
-    await fbPush();
-    try { localStorage.setItem(FB_TRIP_KEY, fbTripId); } catch (e) {}
-    fbRender();
-    fbStatus('Đang đồng bộ trực tiếp ✓', 'ok');
-    fbCopy();
-  } catch (e) {
-    if (!localStorage.getItem(FB_TRIP_KEY)) fbTripId = '';
-    fbErr(e);
-  }
+    if (curTour === t) fbRender();
+    await fbPush(t);
+    if (curTour === t) { fbRender(); fbStatus('Đang đồng bộ trực tiếp ✓', 'ok'); if (copy) fbCopy(true); }
+  } catch (e) { fbErr(e); }
 }
-async function fbStopShare() {
-  if (!fbTripId) return;
-  try { if (fbDb) await fbDb.ref('trips/' + fbTripId).remove(); } catch (e) {}
-  try { localStorage.removeItem(FB_TRIP_KEY); } catch (e) {}
-  fbTripId = '';
-  fbRender();
-  fbStatus('Đã tắt chia sẻ. Link cũ không còn xem được.', '');
-}
-function fbCopy() {
+function fbCopy(auto) {
+  if (!curTour || !curTour.shareId) { toast('Link chưa sẵn sàng, vui lòng chờ giây lát.'); return; }
   const url = fbLink();
-  try {
-    navigator.clipboard.writeText(url).then(() => toast('Đã sao chép link xem trực tiếp!'), () => toast('Hãy chọn và sao chép link trong ô.'));
-  } catch (e) { toast('Hãy chọn và sao chép link trong ô.'); }
+  const ok = () => toast('Đã sao chép link xem trực tiếp!');
+  const fail = () => toast(auto ? 'Link xem trực tiếp đã sẵn sàng ở tab Dữ liệu.' : 'Hãy chọn và sao chép link trong ô.');
+  try { navigator.clipboard.writeText(url).then(ok, fail); } catch (e) { fail(); }
 }
 function loadLiveFromHash() {
   const h = location.hash || '';
