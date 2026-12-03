@@ -3,13 +3,16 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>Money Share • Chia Tiền Nhóm</title>
-<meta name="theme-color" content="#0d9488" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<meta name="apple-mobile-web-app-title" content="Money Share" />
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%230f766e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='28' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='30' cy='38' r='8'/%3E%3Cpath d='M18 62c0-7 5-12 12-12s12 5 12 12'/%3E%3Ccircle cx='90' cy='38' r='8'/%3E%3Cpath d='M78 62c0-7 5-12 12-12s12 5 12 12'/%3E%3Cellipse cx='60' cy='36' rx='14' ry='5.5' fill='%230d9488'/%3E%3Cpath d='M46 36v13c0 3 6.3 5.5 14 5.5s14-2.5 14-5.5V36'/%3E%3Cpath d='M46 49v13c0 3 6.3 5.5 14 5.5s14-2.5 14-5.5V49'/%3E%3Ccircle cx='74' cy='62' r='11' fill='%2310b981' stroke='%23ffffff' stroke-width='4'/%3E%3Cpath d='M74 57v10M69.5 62h10' stroke-width='4'/%3E%3Cpath d='M30 74c12 17 44 18 59 2' stroke-width='6'/%3E%3Cpath d='M80 74h11v11' stroke-width='6'/%3E%3C/g%3E%3C/svg%3E" />
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%230f766e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='28' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='30' cy='38' r='8'/%3E%3Cpath d='M18 62c0-7 5-12 12-12s12 5 12 12'/%3E%3Ccircle cx='90' cy='38' r='8'/%3E%3Cpath d='M78 62c0-7 5-12 12-12s12 5 12 12'/%3E%3Cellipse cx='60' cy='36' rx='14' ry='5.5' fill='%230d9488'/%3E%3Cpath d='M46 36v13c0 3 6.3 5.5 14 5.5s14-2.5 14-5.5V36'/%3E%3Cpath d='M46 49v13c0 3 6.3 5.5 14 5.5s14-2.5 14-5.5V49'/%3E%3Ccircle cx='74' cy='62' r='11' fill='%2310b981' stroke='%23ffffff' stroke-width='4'/%3E%3Cpath d='M74 57v10M69.5 62h10' stroke-width='4'/%3E%3Cpath d='M30 74c12 17 44 18 59 2' stroke-width='6'/%3E%3Cpath d='M80 74h11v11' stroke-width='6'/%3E%3C/g%3E%3C/svg%3E" />
+<title>Money Share - Chia tiền nhóm</title>
+<meta name="theme-color" content="#0f9b86">
+<meta name="description" content="Chia tiền nhóm minh bạch, theo dõi trực tiếp">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Money Share">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAJ4ElEQVR42k2WaXCV1RnHn+cs791y1yQ3ZCXFJARkiaCsDm5gRYRCNx1tLdaZTj90+qFO1am0M9pa21qKdmO6uHRRGFuKtVO1laJFEGoUFJSEbCzhhiTkJrm5ee99t/M8/XDpTM+nM+fDOf8zz/P/Pz9cdeCPjADABISAgMDAzMwAAAwATERMwMAMAJUNEzMzExEzAwEwV86BmQ0TGWZgAGJWREQIiMzMiAAMHpBCAAbDJACYGAAEAAAAIwEAIjIZIkOADMAsQAQcELNmQWwYkCqaKw8wAgMgQImDgEyNFbnslqXAkJCGWQA6QVAKPCImJmJgZgUYlUoBEjMCTrtOSloCcKJsV1naMAMzEjOxMgDALBEdMhkV/v6ydS2ReM6ZfeSDQ5fcWUuJKc9piyZXN87vSFSnrHBAlLOL3ZdzR8eHS+RXKWvace6ae/XXF62UKPYOnNx58p2oUoYADDGyIKqIgqLrPLxgpe24m17fOzFr71i4uux6jus/2LHyxdVbb6tp9Utu39jYhYmJLFoPda76+/q7l6fq87bdGUt/e9kNOw7/40t/3/uFtq6b6loLroOVChErJgJEH1EzzK1Kfq/7rVNTI7t7u59cc5tLZktd2+b69pv/+uyoY4NAQCQiDoxfcu+dv+yxFTff8rfn5qYyA4XJPb0fkue9fencgkz2lbM9VaiYARgVEzMwCnR9s/9s7/2LVwRKfHl+1+sX+otOuUaHLSUX1zVQYdwOAsPExAowXpWsTSU85modOXJu6L75y3esvXXcsVuqa3a993ZMWkwAhEysAjYMKAgtrXYeP/z4ipt2rrn1taH+p068E0IMjPGN+ebi65Wlzs8Wpj2HgBJWKBuKFZ3yjOcIw8OzxQf+8dedt29JhCOPvPa3YxfPza2u8Y1hZmaWmTs3AUMApBh3r924MFXzyrm+VCx6XX3Tf8ZGltU0BMbcsveXH02O5+3ZvG0PT029lzv/qxPH/vDx8eZEuntk+JqGpvuuXdE3lZ8oFO/pWAICu8dzIamImYmxfd9uIXCqVPrFqo1N4dj2A/unXZuZn7zljvPl4sCl0V+v3/Zs74k9/Sf7Lo86nocoCGFBOtsSS7xxYaA5Fn/6js889fahf/X12rP2C9vuubtr+Ya9vz02PlylNRMLBi57/vx4pj2Z2bT/+YuBHUnE17VelYlED5zpzYRjR3MXyiX3h2s+uW/r9j1b770qO2emXF7fOO/RVRsKjnOhMPNWX//6eR0hpR/asLE6k3rynbe+3LUy8IKKlRUE5HpeXSoWVuoba25sy9SmwlEt5E+OHDx0fvDahua8X37gtX3hWLQpntRSxqPRb626uau23qHg4ZU3nRq/9KODbzx00/o993xpulT64h+e6ZzT8OjmLZbUxmcElKnPbgRgp+QmLO375p9D/a+c/uCPH3afc+1YLFwfrrpz0bJbOhakYjEAyLvlpNSfbr86HAoFSGkrXHCcU5fH/j04cPJS7s8fnABGLVWh7Hw0NqqUAAZsffGnCOg53nRxBg1/7bq1kBBb6zt/8O7br17o/+rSlW3R5P6TH2xZ2lUfjw9MT/744IHpyel7Vq+9eX7n/c8/CyEZiccWJjLr5rRsX77KA7rxud2eFyTiURTIBIoDIgClZG06jYH5WteqbhqrjSU2N3e8PNg7Uijc0HRVz8zUm395CQBClqW0xkhkIJ8PDQ3WVGfu7Vq2obV9eWNTWUM+KPv5siVkVSLsM5NhJFBkDAEDgBZq1C7u7zu9tKPl9bGz2+Z1zOtO/mvoTFM0/vNtnx+emrwwM50v2RLYJz7cN3Di3XPZROL+Rcvb6up+P9ozYE8uTtakHekaUsRMBAwMIAwDMRCxb3xLqj+dPtmiExdmZnLg/HDthoLr/ebdow/v33foTG95tlSjw2kd1gGltJVJJnL27OdeeKbser5vPMf4HhUcxxARAxAAMRArIqqMFiJOWJH3Ri++2tOztnnuz3ref3zJDU+vu/3Bw/+86NjD/WfID8AYBkRES2ubTGsi8dKd970xPXIqP7GtuV1K/DB3ngIC4spkAmIZ27QBGYgYAZAYUR4dHPhU59Us5e/7P96+eNnGpnkDkxNjnhMgslQsJUkR0vruhUt+t+2uD93C3rM9m1vaj5/uR8D8rP1mX19YKSKqhB3W/eIHcGUxMAohZu3S3Gjsu1s+1V2cPHJxeHvboutr60+PjR4fyY3bs1KK9kz1qsaWcCz63ODHp6cub1+4eGhweMe+v6SjsUQkMuG5SklgJsMMgNmfPgEIAIhMDAgMKLBYmK0PRx68faOJhl4eHPCNWVnbsDBdHdc6YL5ULp3Mj/cV8h2Z9LrGpkPvn/rdocPRRJzI+IEJac3ExAxECAKzTz8BAASAAMhc+YgCYZfK4Pibli5Ze3VnEfh0YSpXtH1jlIAqy2quqvpEPOHPzL58rPvdobOJeEIoAczA+D8SYGRmQMw+9USFBgAZGAH4SnsB+H5QKMxUR6Jdzc1X1delk0lLa2byXXckP/n+4NneiyMsZTxexQBMxATIDJUxDVcgA2t3PY4AlV5iAGRARCJCBAAQDE7Zs+2S8Y1WQgthjAkCMghSq1g0KhF9Y8QVhYxQuR8Q0BADgwJi15AUAoANETM7QVCltReQQnQDYwB0LGIhWigcz7ekRGMEkSUlMfmGFaPrBxoxYHZNEFHKDygwFNFaAgifzJxoTBgShhJKz4nEbvtEm2TMhiLsBnNi8c7a7PKGps50te+4rbE4Mrck09c1NmVDEfZNWmhF3JaptrSuTyTXtbSGQLZnalY3NUeFMIGvpm17x+obCo7jGdOeTI/YRScw11TXrWhu+Wg0VzK0KFt3KpcbLRa/0nXtQH5i99EjT2y79WDvmdUNzYK5JZ3+zbH/7Ny8Zde/3+zI1i3OZkfb2udV1wxPXN41PmYYBBJenrWvb567prFZSxnV1vHccFtN7aWZwurWea2JJAUEKPb19syvqzswOIhSHuzrv7alpSOTaUqlY5Z11zVLHcf59KIlzclkQzLl+IEQwvYDIxWixuijj3TNaSyUbSQOa50Oh1c0Nu/r+bg6HMmXSvOqaxJWKGnpV8/0tKQyfZfHy4HZNH+BRshNF3rzE3Oq4p212SNDQ+21NQnLOjc5FdKqIZnKhMIHBgYuzRQx89h3XN9HRERg5oDJ9YOotohZovCCgIiZKKq1FxgtBQKUXQ8ApFAWioDY8b2QFBWMqDRLEAAThLVSUipitrTi/2WFBBnRViUAkUBrCcBAbMiElSIGYKgKRZGBmcgYLUCHNDFoKStORQYhkREMEQArIr5C3xWCrnA4VSwHQAzMCAwM5gpbQ8ABMDMTAsL/kf4VswITXKFpYPgv7s3lPXRO5K8AAAAASUVORK5CYII=">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <script>
 window.addEventListener("error", function(e) {
   if (e.target && (e.target.tagName === "SCRIPT" || e.target.tagName === "LINK")) return;
@@ -59,58 +62,76 @@ body{font-family:'Be Vietnam Pro',system-ui,-apple-system,sans-serif;background:
  #expenseListContainer button,#memberListContainer button,#needToPayList button,#receiveBackList button{padding:10px 12px;min-height:40px}
  body:not(.ro):has(#view-expenses:not(.hidden)) .fab{display:block;position:fixed;right:16px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:35;background:#0d9488;color:#fff;font-weight:600;font-size:14px;padding:14px 20px;border-radius:999px;box-shadow:0 6px 20px rgba(15,23,42,.3)}
 }
-
-.fixed-top-bar{
-  position:fixed;top:0;left:0;right:0;z-index:80;
-  background:rgba(255,255,255,0.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-  border-bottom:1px solid #e2e8f0;padding-top:env(safe-area-inset-top);
-}
-.logo-btn{
-  display:inline-flex;align-items:center;gap:10px;background:transparent;border:0;
-  padding:4px 8px 4px 2px;border-radius:12px;cursor:pointer;flex-shrink:0;
-}
-.logo-btn:hover{background:#f0fdfa}
-.logo-btn:active{transform:scale(0.98)}
-#homeScreen{padding-top:calc(60px + env(safe-area-inset-top))!important}
-#onboardingScreen{padding-top:calc(68px + env(safe-area-inset-top))!important}
-header.app-header{top:calc(56px + env(safe-area-inset-top))!important}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
-<div id="fixedLogoBar" class="fixed-top-bar">
- <div class="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
-  <button type="button" onclick="goHome()" class="logo-btn" title="Về trang chủ danh sách tour" aria-label="Về trang chủ danh sách tour">
-   <span class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold text-base shadow-sm shrink-0">₫</span>
-   <span class="text-sm sm:text-base font-bold text-slate-900 tracking-tight">Chia Tiền Nhóm</span>
-   <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200 hidden sm:inline">Danh sách tour</span>
-  </button>
-  <span id="activeTourBadge" class="text-xs font-medium text-slate-500 truncate max-w-[160px] sm:max-w-[260px]"></span>
+
+<style>.ro #homeBtn{display:none!important}</style>
+<style id="skin">
+.app-logo{background:#0f9b86 url(data:image/jpeg;base64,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) center/cover no-repeat;border-radius:22%;color:transparent;box-shadow:0 4px 12px rgba(11,122,105,.3)}
+body{background:linear-gradient(180deg,#e6f6f2 0,#f4faf8 300px,#f8fafc 100%) fixed!important}
+header.sticky{background:linear-gradient(135deg,#22bfa5 0,#0f9b86 55%,#0b7a69 100%)!important;border:0!important;box-shadow:0 6px 20px rgba(11,122,105,.28)}
+header h1{color:#fff!important}
+header #tripNameInput{color:rgba(255,255,255,.92)!important;border-bottom-color:rgba(255,255,255,.28)!important}
+header #tripNameInput::placeholder{color:rgba(255,255,255,.65)}
+header #homeBtn{color:#fff!important;font-size:22px;line-height:1}
+header .bg-teal-50{background:rgba(255,255,255,.2)!important;color:#fff!important;border-color:rgba(255,255,255,.35)!important}
+header button[onclick="openExpenseModal()"]{background:#fff!important;background-image:none!important;color:#0b7a69!important;font-weight:600;box-shadow:0 4px 10px rgba(0,0,0,.12)}
+header nav button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px!important;font-weight:500;letter-spacing:.1px}
+header nav button .tabi{width:22px;height:22px}
+@media (max-width:640px){
+ header nav{background:rgba(255,255,255,.97)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid #d6ebe6!important;box-shadow:0 -6px 18px rgba(15,70,60,.08)}
+ header nav button{color:#6b8a85!important}
+ header nav .tab-active{color:#0b9a85!important;border-top:3px solid #19b59d!important;font-weight:700}
+}
+@media (min-width:641px){
+ header nav button{flex-direction:row;font-size:14px!important;color:rgba(255,255,255,.82)!important}
+ header nav .tab-active{color:#fff!important;border-bottom:3px solid #fff!important}
+}
+.card-shadow{border-radius:18px!important;box-shadow:0 8px 22px rgba(15,70,60,.07)!important;border-color:#dcefea!important}
+main>section.grid>div:nth-child(1){background:linear-gradient(135deg,#e4f8f3,#fff)!important;border-color:#b8e8dd!important}
+main>section.grid>div:nth-child(2){background:linear-gradient(135deg,#fff6e3,#fff)!important;border-color:#fbe0a8!important}
+main>section.grid>div:nth-child(2) #avgPerPersonAmount{color:#b45309!important}
+#fundCard>div{background:linear-gradient(135deg,#22bfa5,#0b7a69)!important;border-radius:22px!important;box-shadow:0 12px 26px rgba(11,122,105,.3)!important}
+#expenseListContainer>div{border-left:5px solid #19b59d!important;border-radius:16px!important}
+.bg-teal-600{background-image:linear-gradient(135deg,#22bfa5,#0b8a76)!important}
+.fab{background:linear-gradient(135deg,#22bfa5,#0b7a69)!important;box-shadow:0 12px 26px rgba(11,122,105,.42)!important}
+button:active{transform:scale(.97)}
+button{transition:transform .12s ease}
+#toast{background:#0f2f2b!important;border-radius:14px!important;z-index:200!important}
+#expenseModal>div::before,.wizard-backdrop>div::before{content:"";display:block;width:42px;height:4px;border-radius:2px;background:#cfe3de;margin:-4px auto 12px}
+.hero{background:linear-gradient(160deg,#2ccbb0 0,#0f9b86 55%,#0a6f61 100%);color:#fff;text-align:center;padding:calc(34px + env(safe-area-inset-top)) 24px 34px;border-radius:0 0 36px 36px;box-shadow:0 14px 34px rgba(11,122,105,.3)}
+.hero h1{font-size:28px;font-weight:800;letter-spacing:-.3px;margin:14px 0 2px;color:#fff}
+.hero p{font-size:14px;opacity:.9;margin:0 0 20px}
+.hero-logo{width:92px;height:92px;margin:0 auto;box-shadow:0 0 0 4px rgba(255,255,255,.6),0 12px 30px rgba(0,0,0,.28)}
+.rounded-full{white-space:nowrap}
+.hero-cta{display:block;width:100%;max-width:340px;margin:0 auto;background:#fff;color:#0b7a69;font-weight:700;font-size:15px;padding:14px 18px;border-radius:16px;box-shadow:0 10px 22px rgba(0,0,0,.16)}
+.sect{font-size:13px;font-weight:700;color:#3f625c;text-transform:uppercase;letter-spacing:.6px}
+.tour-card{border-left:5px solid #19b59d!important;border-radius:18px!important}
+.tour-card.done{border-left-color:#9fb0ad!important;background:#f6f9f8!important}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#tourList>div,.hero{animation:rise .4s ease both}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<div id="homeScreen" class="hidden fixed inset-0 z-[55] overflow-y-auto" style="background:#f3faf8">
+ <div class="hero">
+  <div class="app-logo hero-logo" role="img" aria-label="Money Share"></div>
+  <h1>Money Share</h1>
+  <p>Chia tiền nhóm minh bạch, theo dõi trực tiếp</p>
+  <button type="button" onclick="startNewTour()" class="hero-cta">+ Tạo tour mới</button>
  </div>
-</div>
-
-<style>.ro #homeBtn{display:none!important}#toast{z-index:200!important}</style>
-
-<div id="homeScreen" class="hidden fixed inset-0 z-[40] bg-slate-50 overflow-y-auto" style="padding:16px 0 env(safe-area-inset-bottom)">
- <div class="max-w-xl mx-auto px-4 py-6 space-y-4">
-  <div class="bg-white rounded-2xl p-5 border border-slate-200 card-shadow flex items-center justify-between gap-3">
-   <button type="button" onclick="goHome()" class="flex items-center gap-3 text-left">
-    <div class="w-12 h-12 rounded-2xl bg-teal-600 text-white flex items-center justify-center font-bold text-2xl shadow-sm shrink-0">₫</div>
-    <div><h1 class="text-xl font-bold text-slate-900 leading-tight">Chia Tiền Nhóm</h1><p class="text-xs text-slate-500 mt-0.5">Quản lý quỹ chung &amp; chia tiền tour</p></div>
-   </button>
-  </div>
-  <button type="button" onclick="startNewTour()" class="w-full bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold py-3.5 px-5 rounded-xl shadow-sm transition">+ Tạo tour mới</button>
-  <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 px-1">Danh sách các tour của bạn</h2>
+ <div class="max-w-xl mx-auto px-4 pt-5 pb-10 space-y-3">
+  <h2 class="sect">Các tour của bạn</h2>
   <div id="tourList" class="space-y-3"></div>
  </div>
 </div>
-
 <div id="onboardingScreen" class="wizard-backdrop hidden">
  <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5">
   <div class="flex items-center justify-between">
-   <button type="button" onclick="cancelWizard()" class="flex items-center gap-2.5 text-left">
-    <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold text-base">₫</div>
-    <div><h1 class="text-base font-bold text-slate-900">Chia Tiền Nhóm</h1><p class="text-xs text-slate-500">Khởi tạo tour mới</p></div>
-   </button>
+   <div class="flex items-center gap-2.5">
+    <div class="app-logo w-10 h-10 rounded-xl  text-white flex items-center justify-center " role="img" aria-label="Money Share"></div>
+    <div><h1 class="text-base font-bold text-slate-900">Money Share</h1><p class="text-xs text-slate-500">Khởi tạo tour mới</p></div>
+   </div>
    <span id="stepIndicator" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-teal-700">Bước 1 / 3</span>
   </div>
   <div id="step1Box" class="space-y-4">
@@ -159,14 +180,14 @@ header.app-header{top:calc(56px + env(safe-area-inset-top))!important}
  </div>
 </div>
 
-<header class="app-header bg-white border-b border-slate-200 sticky z-30">
+<header class="bg-white border-b border-slate-200 sticky top-0 z-30">
  <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
   <div class="flex items-center gap-2.5 min-w-0">
    <button id="homeBtn" type="button" onclick="goHome()" class="shrink-0 text-slate-600 text-sm font-medium px-2 py-2 -ml-2" aria-label="Danh sách tour">☰</button>
-   <div class="w-10 h-10 shrink-0 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">₫</div>
+   <div class="app-logo w-10 h-10 shrink-0 rounded-xl  text-white flex items-center justify-center  shadow-sm" role="img" aria-label="Money Share"></div>
    <div class="min-w-0">
     <div class="flex items-center gap-2">
-     <h1 class="text-lg font-bold text-slate-900 leading-tight">Chia Tiền Nhóm</h1>
+     <h1 class="text-lg font-bold text-slate-900 leading-tight">Money Share</h1>
      <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">Quỹ tập trung</span>
     </div>
     <input id="tripNameInput" type="text" placeholder="Chưa đặt tên Tour" class="text-xs text-slate-600 font-medium bg-transparent border-b border-transparent hover:border-slate-300 focus:border-teal-600 focus:outline-none py-0.5 w-52 max-w-full transition">
@@ -178,10 +199,10 @@ header.app-header{top:calc(56px + env(safe-area-inset-top))!important}
   </div>
  </div>
  <nav class="max-w-4xl mx-auto px-4 flex gap-6 text-sm text-slate-500 overflow-x-auto">
-  <button onclick="switchTab('expenses')" id="tab-expenses" class="py-2.5 whitespace-nowrap tab-active">Khoản chi (<span id="expenseCountBadge">0</span>)</button>
-  <button onclick="switchTab('settle')" id="tab-settle" class="py-2.5 whitespace-nowrap">Chốt sổ quỹ</button>
-  <button onclick="switchTab('members')" id="tab-members" class="py-2.5 whitespace-nowrap">Thành viên (<span id="memberCountBadge">0</span>)</button>
-  <button onclick="switchTab('data')" id="tab-data" class="py-2.5 whitespace-nowrap">Dữ liệu</button>
+  <button onclick="switchTab('expenses')" id="tab-expenses" class="py-2.5 whitespace-nowrap tab-active"><svg class="tabi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v16l-3-2-2 2-2-2-2 2-2-2-3 2V5a2 2 0 0 1 2-2z"/><path d="M9 8h6M9 12h6"/></svg><span>Khoản chi (<span id="expenseCountBadge">0</span>)</span></button>
+  <button onclick="switchTab('settle')" id="tab-settle" class="py-2.5 whitespace-nowrap"><svg class="tabi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v12H3z"/><path d="M3 11h18"/><path d="M7 15h3"/></svg><span>Chốt sổ quỹ</span></button>
+  <button onclick="switchTab('members')" id="tab-members" class="py-2.5 whitespace-nowrap"><svg class="tabi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.4c1.9.8 3 2.6 3 5.6"/></svg><span>Thành viên (<span id="memberCountBadge">0</span>)</span></button>
+  <button onclick="switchTab('data')" id="tab-data" class="py-2.5 whitespace-nowrap"><svg class="tabi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span>Dữ liệu</span></button>
  </nav>
 </header>
 
@@ -357,6 +378,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const empty = () => ({ tripName: '', currency: 'VND', treasurerId: '', members: [], expenses: [], settledMembers: {} });
 let state = empty(), draft = [], RO = false;
 
+// Nén dữ liệu gọn nhẹ + UTF-8 Base64URL cho link chia sẻ chỉ xem
 function packState(st) {
   return {
     t: st.tripName || '',
@@ -642,21 +664,7 @@ function finishOnboarding() {
 }
 function save() {
   if (RO) return;
-  if (!Array.isArray(state.members)) state.members = [];
-  if (!Array.isArray(state.expenses)) state.expenses = [];
-  if (!state.settledMembers || typeof state.settledMembers !== 'object') state.settledMembers = {};
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
-  if (typeof tours !== 'undefined' && tours && Array.isArray(tours.list)) {
-    if (!curTour) {
-      curTour = { id: newId(), createdAt: Date.now(), completed: false, shareId: '', state: state };
-      tours.list.unshift(curTour);
-    } else {
-      curTour.state = state;
-      if (!tours.list.some(t => t.id === curTour.id)) tours.list.unshift(curTour);
-    }
-    persistTours();
-  }
-  syncTourBadge();
+  if (curTour) { curTour.state = state; persistTours(); }
   fbScheduleSync();
 }
 function expenseFundPortion(e) {
@@ -670,9 +678,10 @@ function expenseShortfall(e) {
   if (e.payerId !== 'fund') return 0;
   return Math.max(0, Number(e.amount || 0) - expenseFundPortion(e));
 }
+
 function fundInfo(excludeExpenseId = null) {
-  const dep = (state.members || []).reduce((s, m) => s + Number(m.deposit || 0), 0);
-  const spent = (state.expenses || [])
+  const dep = state.members.reduce((s, m) => s + Number(m.deposit || 0), 0);
+  const spent = state.expenses
     .filter(e => e.payerId === 'fund' && e.id !== excludeExpenseId)
     .reduce((s, e) => s + expenseFundPortion(e), 0);
   return { dep, spent, bal: Math.max(0, dep - spent), rawBal: dep - spent };
@@ -685,7 +694,7 @@ function renderFund() {
     el.innerHTML = '';
     return;
   }
-  el.innerHTML = `<div class="bg-gradient-to-r from-teal-600 to-emerald-600 text-white p-4 rounded-2xl shadow-sm flex flex-wrap items-center justify-between gap-3"><div><p class="text-xs font-medium text-teal-100">Quỹ chung hiện tại (số dư khả dụng)</p><p class="text-2xl font-bold mt-0.5">${money(f.bal)}</p></div><div class="text-xs text-right space-y-0.5 bg-white/15 px-3 py-2 rounded-xl"><p>Đã đóng quỹ: <b>${money(f.dep)}</b></p><p>Đã chi từ quỹ: <b>${money(f.spent)}</b></p></div></div>`;
+  el.innerHTML = `<div class="rounded-2xl p-5 sm:p-6 text-white card-shadow bg-gradient-to-r from-teal-700 to-emerald-600"><div class="flex flex-wrap items-center justify-between gap-3"><div><p class="text-xs sm:text-sm font-semibold uppercase tracking-wider opacity-90">Quỹ chung • Số dư thực tế</p><p class="text-3xl sm:text-4xl font-bold mt-1 tracking-tight">${money(f.bal)}</p></div><div class="text-xs sm:text-sm space-y-1 bg-black/15 px-3.5 py-2.5 rounded-xl"><p>Đã đóng quỹ: <b class="font-semibold">${money(f.dep)}</b></p><p>Đã chi từ quỹ: <b class="font-semibold">${money(f.spent)}</b></p></div></div></div>`;
 }
 let depId = null;
 function addDeposit(id) {
@@ -722,13 +731,7 @@ function money(a) {
   return Math.round(Number(a || 0)).toLocaleString('vi-VN') + ' ₫';
 }
 const K = 1000;
-const toVnd = v => {
-  if (v === null || v === undefined) return 0;
-  const clean = String(v).trim().replace(/\s+/g, '').replace(',', '.');
-  if (!clean) return 0;
-  const num = parseFloat(clean);
-  return isNaN(num) ? 0 : Math.round(num * K);
-};
+const toVnd = v => Math.round((parseFloat(String(v).replace(',', '.')) || 0) * K);
 let tt;
 function toast(m) {
   const t = $('toast');
@@ -763,7 +766,6 @@ function payerDisplayLabel(e) {
   return 'Quỹ chung';
 }
 function renderAll() {
-  syncTourBadge();
   renderFund();
   renderSummary();
   renderExpenses();
@@ -798,7 +800,7 @@ function renderExpenses() {
   c.innerHTML = list.slice().reverse().map(e => {
     const ids = Object.keys(e.splits || {}).filter(i => e.splits[i] > 0);
     const names = ids.length === state.members.length && ids.length ? 'Tất cả thành viên' : ids.map(mName).map(esc).join(', ');
-    return `<div class="bg-white p-4 rounded-xl border border-slate-200/80 card-shadow flex items-center justify-between gap-3"><div class="min-w-0 flex-1"><div class="flex items-center gap-2"><h4 class="text-sm font-bold text-slate-900 truncate">${esc(e.title)}</h4><span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-500 shrink-0">${esc(e.date || '')}</span></div><p class="text-xs text-slate-500 mt-1"><span class="font-medium text-teal-700">${payerDisplayLabel(e)}</span> đã trả • Chia cho: ${names}</p></div><div class="text-right shrink-0"><p class="text-sm font-bold text-slate-900">${money(e.amount)}</p><div class="flex items-center justify-end gap-2 mt-1"><button onclick="openExpenseModal('${e.id}')" class="text-xs text-slate-500 hover:text-teal-700">Sửa</button><button onclick="deleteExpense('${e.id}')" class="text-xs text-rose-500 hover:text-rose-700">Xóa</button></div></div></div>`;
+    return `<div class="bg-white p-4 rounded-xl border border-slate-200/90 card-shadow flex items-center justify-between gap-3"><div class="min-w-0 flex-1"><div class="flex items-center gap-2"><h4 class="text-sm font-bold text-slate-900 truncate">${esc(e.title)}</h4><span class="text-[11px] text-slate-400">${esc(e.date || '')}</span></div><p class="text-xs text-slate-600 mt-1"><span class="font-semibold text-teal-700">${payerDisplayLabel(e)}</span> đã trả • Chia cho: <span class="text-slate-500">${names}</span></p></div><div class="text-right shrink-0"><p class="text-sm sm:text-base font-bold text-slate-900">${money(e.amount)}</p><div class="flex items-center justify-end gap-1 mt-1"><button onclick="openExpenseModal('${e.id}')" class="text-xs text-slate-500 hover:text-teal-700">Sửa</button><button onclick="deleteExpense('${e.id}')" class="text-xs text-rose-500 hover:text-rose-700">Xóa</button></div></div></div>`;
   }).join('');
 }
 function balances() {
@@ -871,54 +873,28 @@ function renderSettle() {
 }
 function renderMembers() {
   const c = $('memberListContainer');
-  if (!c) return;
   c.innerHTML = state.members.length
-    ? state.members.map((m, i) => `<div class="bg-white p-3.5 rounded-xl border border-slate-200/80 card-shadow flex items-center justify-between gap-2"><div class="flex items-center gap-3 min-w-0"><div class="w-9 h-9 rounded-full ${COLORS[i % 7]} text-white font-bold text-sm flex items-center justify-center shrink-0">${esc(m.name.charAt(0).toUpperCase())}</div><div class="min-w-0"><div class="flex items-center gap-1.5 flex-wrap"><span class="text-sm font-semibold text-slate-800 truncate">${esc(m.name)}</span>${m.id === state.treasurerId ? '<span class="text-[11px] px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200">Thủ quỹ</span>' : ''}${m.child ? '<span class="text-[11px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">Trẻ em</span>' : ''}</div>${m.child && !m.parent ? '<p class="text-xs text-rose-600 mt-0.5">Chưa chọn bố/mẹ</p>' : ''}${m.deposit ? '<p class="text-xs text-teal-700 mt-0.5">Đã đóng quỹ: ' + money(m.deposit) + '</p>' : ''}</div></div><div class="flex flex-wrap justify-end gap-1.5 shrink-0 max-w-[50%]"><button type="button" onclick="addDeposit('${m.id}')" class="text-xs font-semibold text-teal-700 bg-teal-50 px-2 py-1 rounded">+ Quỹ</button>${m.child ? parentSelect(m) + '<button type="button" onclick="toggleChild(\'' + m.id + '\')" class="text-xs text-slate-500 px-1.5 py-1">→ Người lớn</button>' : ''}<button type="button" onclick="removeMember('${m.id}')" class="text-xs text-slate-400 hover:text-rose-600 px-1.5 py-1">Xóa</button></div></div>`).join('')
+    ? state.members.map((m, i) => `<div class="bg-white p-3.5 rounded-xl border border-slate-200 card-shadow flex items-center justify-between"><div class="flex items-center gap-3"><div class="w-9 h-9 rounded-full ${COLORS[i % 7]} text-white font-bold text-sm flex items-center justify-center shrink-0">${esc(m.name.charAt(0).toUpperCase())}</div><div class="min-w-0"><span class="text-sm font-semibold text-slate-800">${esc(m.name)}</span> ${m.id === state.treasurerId ? '<span class="text-[11px] px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 border border-teal-200">Thủ quỹ</span> ' : ''}${m.child ? '<span class="text-[11px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">Trẻ em</span>' : ''}${m.child && !m.parent ? '<p class="text-xs text-rose-600">Chưa chọn bố/mẹ</p>' : ''}${m.deposit ? '<p class="text-xs text-teal-700">Đã đóng quỹ ' + money(m.deposit) + '</p>' : ''}</div></div><div class="flex flex-wrap justify-end gap-1 shrink-0 max-w-[50%]"><button onclick="addDeposit('${m.id}')" class="text-xs text-teal-700">Đóng quỹ</button>${m.child ? parentSelect(m) + '<button onclick="toggleChild(\'' + m.id + '\')" class="text-xs text-slate-500">→ Người lớn</button>' : ''}<button onclick="removeMember('${m.id}')" class="text-xs text-slate-400">Xóa</button></div></div>`).join('')
     : '<p class="text-xs text-slate-400 col-span-2 text-center py-6 bg-white rounded-xl border border-slate-200">Chưa có thành viên nào.</p>';
 }
-function uid(prefix) {
-  return (prefix || 'id') + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
-}
-function syncTourBadge() {
-  const el = $('activeTourBadge');
-  if (!el) return;
-  const homeVisible = $('homeScreen') && !$('homeScreen').classList.contains('hidden');
-  if (homeVisible) {
-    el.textContent = (typeof tours !== 'undefined' && tours.list && tours.list.length) ? (tours.list.length + ' tour') : 'Trang chủ';
-  } else {
-    el.textContent = (state && state.tripName) ? state.tripName : '';
-  }
-}
 function addMember(e) {
-  if (e && typeof e.preventDefault === 'function') e.preventDefault();
-  if (RO) { toast('Đang ở chế độ chỉ xem.'); return; }
-  const i = $('newMemberName');
-  if (!i) return;
-  const n = (i.value || '').trim();
-  if (!n) { toast('Vui lòng nhập tên thành viên.'); i.focus(); return; }
-  if (!Array.isArray(state.members)) state.members = [];
-  const kid = !!($('newMemberChild') && $('newMemberChild').checked);
-  const parEl = $('newMemberParent');
-  const par = parEl ? parEl.value : '';
+  e.preventDefault();
+  if (RO) return;
+  const i = $('newMemberName'), n = i.value.trim();
+  if (!n) return;
+  const kid = $('newMemberChild').checked, par = $('newMemberParent').value;
   if (kid && !par) {
-    const adults = state.members.filter(m => !m.child);
-    toast(adults.length ? 'Hãy chọn bố hoặc mẹ của bé.' : 'Hãy thêm thành viên người lớn trước khi thêm trẻ em.');
+    toast('Hãy chọn bố hoặc mẹ của bé.');
     return;
   }
-  const dep = toVnd($('newMemberDeposit') ? $('newMemberDeposit').value : 0);
-  const memberObj = { id: uid('m'), name: n, child: kid, parent: kid ? par : '', deposit: dep };
-  state.members.push(memberObj);
-  if (!state.treasurerId && !kid) {
-    state.treasurerId = memberObj.id;
-  }
+  state.members.push({ id: 'm_' + Date.now(), name: n, child: kid, parent: kid ? par : '', deposit: toVnd($('newMemberDeposit').value) });
   i.value = '';
-  if ($('newMemberChild')) $('newMemberChild').checked = false;
-  if (parEl) { parEl.style.display = 'none'; parEl.value = ''; }
-  if ($('newMemberDeposit')) $('newMemberDeposit').value = '';
+  $('newMemberChild').checked = false;
+  $('newMemberParent').style.display = 'none';
+  $('newMemberDeposit').value = '';
   save();
   renderAll();
   toast('Đã thêm thành viên ' + n);
-  i.focus();
 }
 function removeMember(id) {
   if (RO) return;
@@ -992,6 +968,7 @@ function onAmt(id) {
 }
 function setQuickTitle(t) { $('expTitle').value = t; }
 
+// Cập nhật giao diện chọn người trả bù khi thanh toán Quỹ chung vượt số dư quỹ
 function updateFundShortfallUI() {
   const payerId = $('expPayer').value;
   const amount = toVnd($('expAmount').value);
@@ -1193,7 +1170,7 @@ async function exportImage() {
     const fp = expenseFundPortion(e), sf = expenseShortfall(e);
     return sf > 0 && e.shortfallPayerId ? `Quỹ (${money(fp)}) + ${mName(e.shortfallPayerId)} (${money(sf)})` : 'Quỹ chung';
   };
-  T(state.tripName || 'Money Share • Chia tiền nhóm', P, P + 14, 'left', '700 24px ' + F, '#0f172a', W - P * 2);
+  T(state.tripName || 'Chia tiền nhóm', P, P + 14, 'left', '700 24px ' + F, '#0f172a', W - P * 2);
   T('Xuất ngày ' + new Date().toLocaleDateString('vi-VN') + ' • ' + ms.length + ' thành viên • Tổng chi ' + money(total) + ' • Trung bình ' + money(ms.length ? total / ms.length : 0) + '/người • Thủ quỹ: ' + tn + (fundInfo().dep ? ' • Quỹ chung còn ' + money(fundInfo().bal) : ''), P, P + 48, 'left', '400 13px ' + F, '#64748b', W - P * 2);
   let y = P + 86;
   T('1. Chi tiết các khoản chi (số tiền mỗi người phải chịu)', P, y + 12, 'left', '600 16px ' + F, '#0d9488');
@@ -1207,7 +1184,7 @@ async function exportImage() {
     else if (b.net > 1) note = (me ? 'Giữ lại từ quỹ' : 'Nhận lại từ ' + tn) + d;
     return [b.name + (b.child ? ' (TE)' : ''), fundInfo().dep ? (b.deposit ? money(b.deposit) : 'Chưa đóng') : money(b.deposit), money(b.paid), money(b.consumed), [(b.net > 1 ? '+' : '') + money(b.net), b.net > 1 ? '#059669' : b.net < -1 ? '#e11d48' : '#64748b'], note];
   }), ['TỔNG CỘNG', money(fundInfo().dep), money(bs.reduce((a, b) => a + b.paid, 0)), money(bs.reduce((a, b) => a + b.consumed, 0)), money(bs.reduce((a, b) => a + b.net, 0)), fundInfo().dep || fundInfo().spent ? 'Quỹ chung còn ' + money(fundInfo().bal) : '']);
-  T('Tạo bằng Money Share • Chia Tiền Nhóm', P, H - P + 6, 'left', '400 12px ' + F, '#94a3b8');
+  T('Tạo bằng Chia Tiền Nhóm', P, H - P + 6, 'left', '400 12px ' + F, '#94a3b8');
   const i = $('exportImg');
   i.src = cv.toDataURL('image/png');
   i.style.width = '100%';
@@ -1242,15 +1219,18 @@ function shareImg() {
 }
 function resetAllData() {
   if (RO) return;
-  if (window.__resetArm !== true) {
-    window.__resetArm = true;
-    toast('Bấm nút Xóa dữ liệu lần nữa để xác nhận xóa toàn bộ.');
-    setTimeout(() => { window.__resetArm = false; }, 4000);
+  if (!window.__ra) {
+    window.__ra = 1;
+    toast('Bấm “Xóa toàn bộ” thêm lần nữa để xác nhận.');
+    setTimeout(() => { window.__ra = 0; }, 4000);
     return;
   }
-  window.__resetArm = false;
-  localStorage.removeItem(KEY);
+  window.__ra = 0;
+  try {
+    localStorage.removeItem(KEY);
+  } catch (e) {}
   state = empty();
+  draft = [];
   $('tripNameInput').value = '';
   checkOnboarding();
   renderAll();
@@ -1288,7 +1268,7 @@ function renderTourList() {
     const st = t.state || {}, ex = st.expenses || [], mem = st.members || [];
     const tot = ex.reduce((s, e) => s + Number(e.amount || 0), 0), d = new Date(t.createdAt).toLocaleDateString('vi-VN');
     const badge = t.completed ? 'bg-slate-100 text-slate-600 border border-slate-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200';
-    return `<div class="bg-white rounded-xl border border-slate-200 card-shadow p-4 space-y-3"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><p class="text-base font-bold text-slate-900 truncate">${esc(st.tripName || 'Tour chưa đặt tên')}</p><p class="text-xs text-slate-500 mt-0.5">${d} • ${mem.length} thành viên • ${ex.length} khoản chi</p></div><span class="shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${badge}">${t.completed ? 'Đã hoàn thành' : 'Đang diễn ra'}</span></div><p class="text-sm text-slate-700">Tổng chi: <b>${money(tot)}</b></p><div class="flex flex-wrap gap-2"><button type="button" onclick="openTour('${t.id}')" class="bg-teal-600 text-white text-sm font-semibold px-4 py-2.5 rounded-lg">Mở tour</button><button type="button" onclick="toggleTourDone('${t.id}')" class="bg-slate-100 text-slate-700 text-sm font-medium px-4 py-2.5 rounded-lg border border-slate-200">${t.completed ? 'Mở lại' : 'Đánh dấu hoàn thành'}</button>${t.completed ? `<button type="button" onclick="deleteTour('${t.id}')" class="bg-rose-50 text-rose-700 text-sm font-medium px-4 py-2.5 rounded-lg border border-rose-200">Xóa</button>` : ''}</div></div>`;
+    return `<div class="tour-card ${t.completed ? 'done' : 'live'} bg-white rounded-xl border border-slate-200 card-shadow p-4 space-y-3"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><p class="text-base font-bold text-slate-900 truncate">${esc(st.tripName || 'Tour chưa đặt tên')}</p><p class="text-xs text-slate-500 mt-0.5">${d} • ${mem.length} thành viên • ${ex.length} khoản chi</p></div><span class="shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${badge}">${t.completed ? 'Đã hoàn thành' : 'Đang diễn ra'}</span></div><p class="text-sm text-slate-700">Tổng chi: <b>${money(tot)}</b></p><div class="flex flex-wrap gap-2"><button type="button" onclick="openTour('${t.id}')" class="bg-teal-600 text-white text-sm font-semibold px-4 py-2.5 rounded-lg">Mở tour</button><button type="button" onclick="toggleTourDone('${t.id}')" class="bg-slate-100 text-slate-700 text-sm font-medium px-4 py-2.5 rounded-lg border border-slate-200">${t.completed ? 'Mở lại' : 'Đánh dấu hoàn thành'}</button>${t.completed ? `<button type="button" onclick="deleteTour('${t.id}')" class="bg-rose-50 text-rose-700 text-sm font-medium px-4 py-2.5 rounded-lg border border-rose-200">Xóa</button>` : ''}</div></div>`;
   }).join('');
 }
 function startNewTour() {
@@ -1308,16 +1288,10 @@ function startNewTour() {
 }
 function cancelWizard() { $('onboardingScreen').classList.add('hidden'); goHome(); }
 function goHome() {
-  try { closeExpenseModal(); closeDeposit(); $('imgModal').classList.add('hidden'); $('onboardingScreen').classList.add('hidden'); } catch (e) {}
-  if (curTour && !RO) {
-    curTour.state = state;
-    persistTours();
-  }
+  try { closeExpenseModal(); closeDeposit(); $('imgModal').classList.add('hidden'); } catch (e) {}
   curTour = null;
   renderTourList();
   $('homeScreen').classList.remove('hidden');
-  $('homeScreen').scrollTop = 0;
-  syncTourBadge();
   window.scrollTo(0, 0);
 }
 function openTour(id) {
@@ -1328,7 +1302,6 @@ function openTour(id) {
   t.state = state;
   $('tripNameInput').value = state.tripName || '';
   $('homeScreen').classList.add('hidden');
-  syncTourBadge();
   switchTab('expenses');
   renderAll();
   fbRender();
